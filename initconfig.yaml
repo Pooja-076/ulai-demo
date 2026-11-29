@@ -1,0 +1,27 @@
+# Non-interactive input for `ulai init --config initconfig.yaml`.
+# Secrets are references only (env:VAR), so this file is safe to commit.
+# Load them first:  set -a; . ~/.config/ulai/env; set +a
+#
+# This demo setup:
+#   - git: GitHub over HTTPS with a token. Ulai only supports https:// remotes end to end:
+#     plain http and ssh both failed in testing (see README).
+#   - agents: Anthropic directly (ANTHROPIC_API_KEY from your shell).
+#   - jev: NOT OpenRouter. jevKeyFrom is the bearer token of a local Laya shim; the shim URL
+#     is set on the LLMProvider afterwards (spec.jevEndpoint), because InitConfig has no field
+#     for it.
+apiVersion: init.ulai.io/v1alpha1
+kind: InitConfig
+git:
+  name: ulai-demo
+  https:
+    username: Pooja-076
+    tokenFrom: env:GITHUB_PAT
+llm:
+  provider: anthropic
+  name: anthropic
+  keyFrom: env:ANTHROPIC_API_KEY
+  jevKeyFrom: env:JEV_SHIM_TOKEN
+  # Two DIFFERENT models are required (the lineage rule). This is the pairing the Ulai team
+  # used in their direct-Anthropic runs (docs/findings/2026-10-20-claude-direct-anthropic-runs.md).
+  buildModel: anthropic/claude-sonnet-5-5
+  authorModel: anthropic/claude-opus-5-5

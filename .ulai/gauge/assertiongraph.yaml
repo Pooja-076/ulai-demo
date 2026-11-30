@@ -1,15 +1,18 @@
-specVersionId: bbeeef90546c2a8d
+specVersionId: b30f3ac4562a3042
 assertions:
   - id: A-FR-001
     specRef: FR-001
     unit: shop
-    cites: [FR-001, AC-001]
+    cites: [FR-001, AC-001, AC-024]
     expected: >
       With the baseline data, GET /products responds 200 with body exactly
       [{"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 10},
       {"sku": "sku-pear", "name": "Pear", "price_cents": 150, "stock": 0},
       {"sku": "sku-melon", "name": "Melon", "price_cents": 400, "stock": 3}],
-      the baseline catalog in that order.
+      the baseline catalog in that order. The baseline catalog is built into the
+      in-memory service at start (answer 1): the service started on its own, with
+      no database running and no fixtures loaded, answers GET /products with 200
+      and the three baseline products sku-apple, sku-pear, sku-melon in that order.
   - id: A-FR-002
     specRef: FR-002
     unit: shop
@@ -124,11 +127,14 @@ assertions:
   - id: A-NFR-002
     specRef: NFR-002
     unit: shop
-    cites: [NFR-002, AC-014]
+    cites: [NFR-002, AC-014, AC-024]
     expected: >
       The module's dependencies and imports include no database driver, and the
       service answers every example in the spec without opening any outbound
-      network connection.
+      network connection. NFR-002 stays as written (answer 1): no database; the
+      service started on its own, with no database running and no fixtures loaded,
+      answers GET /products with 200 and the three baseline products sku-apple,
+      sku-pear, sku-melon in that order.
   - id: A-NFR-003
     specRef: NFR-003
     unit: shop

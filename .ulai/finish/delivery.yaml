@@ -1,0 +1,63 @@
+branch: ulai-c5304248-delivery
+base: b5c7b3884197ac252e5faeacf00b70f1cc021515
+head: d809914bd678942598f3454fd20f8f59e2d149be
+forgeHead: 18eeb4e1ebfee5b6595872ade72a8e9f4dc12976
+tree: 3913f7adf6b5f174c2c9d656634cfa798a7f56d1
+commits:
+    - sha: 2b42c8243fedf7386eb0e94043f6e3ef39de621b
+      subject: Add greet CLI spec
+    - sha: d809914bd678942598f3454fd20f8f59e2d149be
+      subject: Add greet command that prints a greeting
+regroup:
+    outcome: done
+    base: b5c7b3884197ac252e5faeacf00b70f1cc021515
+    originalHead: 0ef64b864980f7317e118fe4b1abf93fbe83954e
+    newHead: d809914bd678942598f3454fd20f8f59e2d149be
+    decisions:
+        - gate: polish
+          chose: no fix
+          why: delivery branch reset to ulai's replay (0ef64b8); no polish commit kept, so the regrouped history derives only from commits ulai replayed
+        - gate: codebase-index
+          chose: skip
+          why: unattended; existing fresh index unavailable
+        - gate: hygiene-findings
+          chose: accept-all
+          why: unattended default
+        - gate: cluster-proposal
+          chose: group by concern, not whole-branch collapse
+          why: specs/greet.md is a documentation concern kept apart from the Go program; module, code and tests form one commit because tests belong with the code they test
+        - gate: plan-review
+          chose: accept
+          why: unattended default
+        - gate: ai-coauthor-autofix
+          chose: "no"
+          why: unattended default; no AI co-author found
+    plan:
+        - action: reword
+          commit: 60f62c9a87a5cc659aa63b06ba24d3f8407454d1
+          subject: Add greet CLI spec
+        - action: fixup
+          commit: 73483a616951dbca7647b0edd880be4eab79a523
+          subject: 'ulai settle: iteration 1'
+        - action: reword
+          commit: 1b7f2e37c7090bc8b6bbf6129ca6dc5edb7b97d2
+          subject: Add greet command that prints a greeting
+        - action: fixup
+          commit: 80998d620d913b8de39704e0354aa8e32387ff16
+          subject: Greet a single name on stdout
+        - action: fixup
+          commit: 225ccae3d8017e5a0dd9919b57f047d18cd3c8cd
+          subject: Print usage and exit 2 when no name is given
+        - action: fixup
+          commit: 0ef64b864980f7317e118fe4b1abf93fbe83954e
+          subject: Test greet uses no network or database
+    validation:
+        cleanWorktree: true
+        noAICoauthor: true
+        noConflictMarkers: true
+        noSquashResidue: true
+        style: true
+        tests: true
+    detail: tree identical to original head; 2 commits on base
+polish: kept
+recheck: .ulai/finish/recheck.yaml

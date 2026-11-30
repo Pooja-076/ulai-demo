@@ -1,0 +1,8 @@
+iteration: 1
+envIteration: 0
+toolchain:
+    - toolchain: go
+      command: go
+      path: /nix/store/3842m1xgygzk62y8w1cqjay5v615hldb-go-1.26.11/share/go/bin/go
+      version: 1.26.11
+infrastructure: []

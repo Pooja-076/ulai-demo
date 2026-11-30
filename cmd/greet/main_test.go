@@ -56,3 +56,10 @@ func TestGreetsSingleName(t *testing.T) {
 		t.Fatalf("got stdout %q code %d, want %q code 0", stdout, code, "Hello, Ada\n")
 	}
 }
+
+func TestNoArgsPrintsUsageAndExits2(t *testing.T) {
+	stdout, stderr, code := run(t)
+	if stdout != "" || stderr != "usage: greet <name>\n" || code != 2 {
+		t.Fatalf("got stdout %q stderr %q code %d, want empty, usage line, 2", stdout, stderr, code)
+	}
+}

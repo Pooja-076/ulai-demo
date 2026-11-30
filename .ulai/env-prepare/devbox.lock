@@ -1,0 +1,47 @@
+{
+  "lockfile_version": "1",
+  "packages": {
+    "github:NixOS/nixpkgs/nixpkgs-unstable": {
+      "last_modified": "2026-11-29T13:33:18Z",
+      "resolved": "github:NixOS/nixpkgs/d9479961b0aad699cf4ab2f6b5b4d8751dabeaea?lastModified=1795959198&narHash=sha256-HunDlGCH5bjca3BHwRWYAEysLtHazGhqteeKXWH04Pk%3D"
+    },
+    "go@1.26": {
+      "last_modified": "2026-11-28T20:25:06Z",
+      "resolved": "github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888#go_1_26",
+      "source": "devbox-search",
+      "version": "1.26.11",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/srnzsqargnbzkbsbqs71radq2fw4szk2-go-1.26.11",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/srnzsqargnbzkbsbqs71radq2fw4szk2-go-1.26.11"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/3842m1xgygzk62y8w1cqjay5v615hldb-go-1.26.11",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/3842m1xgygzk62y8w1cqjay5v615hldb-go-1.26.11"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/8jjc86fhha5zzkh9swk8azwf5f3xn9sq-go-1.26.11",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/8jjc86fhha5zzkh9swk8azwf5f3xn9sq-go-1.26.11"
+        }
+      }
+    }
+  }
+}

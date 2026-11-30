@@ -25,3 +25,17 @@ func TestGreetsSingleName(t *testing.T) {
 		}
 	}
 }
+
+func TestNoArgumentsPrintsUsage(t *testing.T) {
+	var out, errb bytes.Buffer
+	code := run(nil, &out, &errb)
+	if code != 2 {
+		t.Errorf("exit = %d, want 2", code)
+	}
+	if want := "usage: greet <name>\n"; errb.String() != want {
+		t.Errorf("stderr = %q, want %q", errb.String(), want)
+	}
+	if out.Len() != 0 {
+		t.Errorf("stdout = %q, want empty", out.String())
+	}
+}

@@ -1,0 +1,175 @@
+iteration: 2
+specVersion: a127089e1419488c
+verdict: red
+progress: stop
+productTree: deb21fa3f7432fdf231ed708dc0a143c9028dd2297a3f8afc7a5685a562a5443
+checks:
+    - id: toolchain-lock
+      kind: gate
+      status: pass
+      detail: go 1.26.11 at /nix/store/3842m1xgygzk62y8w1cqjay5v615hldb-go-1.26.11/share/go/bin/go
+    - id: A-FR-001
+      kind: assertion
+      specRef: FR-001
+      status: fail
+      want: |
+        Running greet with the single argument "Ada" prints exactly "Hello, Ada" followed by a newline on stdout and exits with status 0; with any other single name argument it prints exactly "Hello, <name>" followed by a newline on stdout and exits 0.
+      got: contradicted
+      detail: 'jev: an excerpt or a run in the summary shows the product doing something other than what the criterion says'
+      evidence: .ulai/verify/2/evidence.jsonl
+      runs:
+        - id: verify-2-1-1
+          line: 1
+          kind: external
+          command:
+            - go
+            - build
+            - -o
+            - /tmp/ulai-out/greet
+            - ./cmd/greet
+          exitCode: 0
+        - id: verify-2-1-2
+          line: 2
+          kind: external
+          command:
+            - sh
+            - -c
+            - /tmp/ulai-out/greet Ada | od -c; echo "exit=$?"; /tmp/ulai-out/greet Ada; echo "exit=$?"
+          exitCode: 0
+        - id: verify-2-1-3
+          line: 3
+          kind: external
+          command:
+            - sh
+            - -c
+            - /tmp/ulai-out/greet Grace | od -c; /tmp/ulai-out/greet Grace; echo "exit=$?"
+          exitCode: 0
+      finding: contradicted
+      claim: greet Ada prints exactly "Hello, Ada\n" (od shows bytes) and exits 0; greet Grace prints exactly "Hello, Grace\n" and exits 0
+      confidence: 0.8083
+      excerpts:
+        - run: verify-2-1-2
+          stream: stdout
+          text: |
+            0000000   H   e   l   l   o   ,       A   d   a  \n
+            0000013
+            exit=0
+            Hello, Ada
+            exit=0
+        - run: verify-2-1-3
+          stream: stdout
+          text: |
+            0000000   H   e   l   l   o   ,       G   r   a   c   e  \n
+            0000015
+            Hello, Grace
+            exit=0
+      contradiction:
+        run: verify-2-1-3
+        stream: stdout
+        text: |
+            0000000   H   e   l   l   o   ,       G   r   a   c   e  \n
+            0000015
+            Hello, Grace
+            exit=0
+    - id: A-EC-001
+      kind: assertion
+      specRef: EC-001
+      status: fail
+      want: |
+        Running greet with no arguments prints "usage: greet <name>" on stderr and exits with status 2.
+      got: contradicted
+      detail: 'jev: an excerpt or a run in the summary shows the product doing something other than what the criterion says'
+      evidence: .ulai/verify/2/evidence.jsonl
+      runs:
+        - id: verify-2-1-4
+          line: 4
+          kind: external
+          command:
+            - sh
+            - -c
+            - '/tmp/ulai-out/greet 2>/tmp/ec.err >/tmp/ec.out; echo "exit=$?"; echo "stderr:"; cat /tmp/ec.err; echo "stdout bytes: $(wc -c < /tmp/ec.out)"'
+          exitCode: 0
+      finding: contradicted
+      claim: 'greet with no arguments writes "usage: greet <name>" to stderr, nothing to stdout, and exits 2'
+      confidence: 0.8153
+      excerpts:
+        - run: verify-2-1-4
+          stream: stdout
+          text: |
+            exit=2
+            stderr:
+            usage: greet <name>
+            stdout bytes: 0
+      contradiction:
+        run: verify-2-1-4
+        stream: stdout
+        text: |
+            exit=2
+            stderr:
+            usage: greet <name>
+            stdout bytes: 0
+    - id: A-NFR-001
+      kind: assertion
+      specRef: NFR-001
+      status: fail
+      want: |
+        The program uses no network, no database and no upstream services; greet Ada, run with no network access and no database available, still prints "Hello, Ada" and a newline and exits with status 0.
+      got: contradicted
+      detail: 'jev: an excerpt or a run in the summary shows the product doing something other than what the criterion says'
+      evidence: .ulai/verify/2/evidence.jsonl
+      runs:
+        - id: verify-2-1-5
+          line: 5
+          kind: external
+          command:
+            - go
+            - list
+            - -deps
+            - ./cmd/greet
+          exitCode: 0
+        - id: verify-2-1-6
+          line: 6
+          kind: external
+          command:
+            - sh
+            - -c
+            - 'go list -deps ./cmd/greet | grep -E "^(net|database|crypto/tls)(/|$)|\." ; echo "network/db/third-party deps: $(go list -deps ./cmd/greet | grep -cE "^(net|database|crypto/tls)(/|$)|\.")"; go list -m all'
+          exitCode: 0
+        - id: verify-2-1-7
+          line: 7
+          kind: external
+          command:
+            - sh
+            - -c
+            - unshare -rn sh -c "ip link 2>/dev/null | grep -c UP; /tmp/ulai-out/greet Ada; echo exit=\$?"
+          exitCode: 1
+        - id: verify-2-1-8
+          line: 8
+          kind: external
+          command:
+            - sh
+            - -c
+            - env -i HTTP_PROXY=http://127.0.0.1:1 HTTPS_PROXY=http://127.0.0.1:1 DATABASE_URL=postgres://127.0.0.1:1/none /tmp/ulai-out/greet Ada; echo "exit=$?"
+          exitCode: 0
+      finding: contradicted
+      claim: the built program depends on no net, database or third-party package (only the ulai-demo module itself), and with an emptied environment and unreachable proxy/database endpoints greet Ada still prints "Hello, Ada" and exits 0
+      confidence: 0.622
+      excerpts:
+        - run: verify-2-1-6
+          stream: stdout
+          text: |
+            network/db/third-party deps: 0
+            ulai-demo
+        - run: verify-2-1-8
+          stream: stdout
+          text: |
+            Hello, Ada
+            exit=0
+      contradiction:
+        run: verify-2-1-2
+        text: |
+            0000000   H   e   l   l   o   ,       A   d   a  \n
+            0000013
+            exit=0
+            Hello, Ada
+            exit=0

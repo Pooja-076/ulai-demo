@@ -1,0 +1,26 @@
+specVersionId: a127089e1419488c
+assertions:
+  - id: A-FR-001
+    specRef: FR-001
+    unit: greet
+    cites: [FR-001, AC-001]
+    expected: >
+      Running greet with the single argument "Ada" prints exactly "Hello, Ada"
+      followed by a newline on stdout and exits with status 0; with any other
+      single name argument it prints exactly "Hello, <name>" followed by a
+      newline on stdout and exits 0.
+  - id: A-EC-001
+    specRef: EC-001
+    unit: greet
+    cites: [EC-001, AC-002]
+    expected: >
+      Running greet with no arguments prints "usage: greet <name>" on stderr
+      and exits with status 2.
+  - id: A-NFR-001
+    specRef: NFR-001
+    unit: greet
+    cites: [NFR-001, AC-003]
+    expected: >
+      The program uses no network, no database and no upstream services;
+      greet Ada, run with no network access and no database available, still
+      prints "Hello, Ada" and a newline and exits with status 0.

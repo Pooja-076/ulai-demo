@@ -1,9 +1,9 @@
 forgeId: ulai-58d3a75b
-run: ulai-58d3a75b
+run: ulai-58d3a75b-r1
 specPath: specs/ecommerce.md
 specVersion: ""
 outcome: failed
-forgeHead: 09b4a5d303ff0dcf1a943081290a74c845bcbe44
+forgeHead: 7eade4a2f832cf3752f31938af9678a6f7f6d2f4
 iterations: []
 evidence: ""
 jev:
@@ -18,7 +18,7 @@ ran:
       iteration: 1
       envIteration: 0
       attempt: 1
-      class: deadline
+      class: harness
     - step: settle
       iteration: 1
       envIteration: 0

@@ -1,0 +1,201 @@
+specVersionId: bbeeef90546c2a8d
+assertions:
+  - id: A-FR-001
+    specRef: FR-001
+    unit: shop
+    cites: [FR-001, AC-001]
+    expected: >
+      With the baseline data, GET /products responds 200 with body exactly
+      [{"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 10},
+      {"sku": "sku-pear", "name": "Pear", "price_cents": 150, "stock": 0},
+      {"sku": "sku-melon", "name": "Melon", "price_cents": 400, "stock": 3}],
+      the baseline catalog in that order.
+  - id: A-FR-002
+    specRef: FR-002
+    unit: shop
+    cites: [FR-002, AC-002]
+    expected: >
+      With the baseline data, GET /products/sku-apple responds 200 with body exactly
+      {"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 10}.
+  - id: A-FR-003
+    specRef: FR-003
+    unit: shop
+    cites: [FR-003, AC-003]
+    expected: >
+      With the baseline data and cart c1 never written to (so empty),
+      POST /carts/c1/items with {"sku": "sku-apple", "quantity": 2} responds 201
+      with body exactly {"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}],
+      "total_cents": 240}.
+  - id: A-FR-004
+    specRef: FR-004
+    unit: shop
+    cites: [FR-004, AC-004]
+    expected: >
+      With cart c1 holding sku-apple quantity 2, POST /carts/c1/items with
+      {"sku": "sku-melon", "quantity": 1} responds 201 with body exactly
+      {"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2},
+      {"sku": "sku-melon", "quantity": 1}], "total_cents": 640}; items keep the
+      order they were first added in.
+  - id: A-FR-005
+    specRef: FR-005
+    unit: shop
+    cites: [FR-005, AC-005]
+    expected: >
+      With cart c1 holding sku-apple quantity 2, POST /carts/c1/items with
+      {"sku": "sku-apple", "quantity": 1} responds 201 with body exactly
+      {"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 3}],
+      "total_cents": 360}.
+  - id: A-FR-006
+    specRef: FR-006
+    unit: shop
+    cites: [FR-006, AC-006]
+    expected: >
+      With cart c1 holding sku-apple quantity 2, GET /carts/c1 responds 200 with
+      body exactly {"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}],
+      "total_cents": 240}.
+  - id: A-FR-007
+    specRef: FR-007
+    unit: shop
+    cites: [FR-007, AC-007]
+    expected: >
+      With cart c1 holding sku-apple quantity 2 and sku-melon quantity 1,
+      DELETE /carts/c1/items/sku-melon responds 200 with body exactly
+      {"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}],
+      "total_cents": 240}.
+  - id: A-FR-008
+    specRef: FR-008
+    unit: shop
+    cites: [FR-008, AC-008]
+    expected: >
+      With cart c1 holding sku-apple quantity 2 and no order made yet,
+      POST /carts/c1/checkout responds 201 with body exactly
+      {"order_id": "ord-1", "status": "confirmed",
+      "items": [{"sku": "sku-apple", "quantity": 2, "line_cents": 240}],
+      "total_cents": 240}.
+  - id: A-FR-009
+    specRef: FR-009
+    unit: shop
+    cites: [FR-009, AC-009]
+    dependsOn: [A-FR-008]
+    expected: >
+      After the checkout of A-FR-008, GET /products/sku-apple returns body exactly
+      {"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 8} and
+      GET /carts/c1 returns body exactly {"cart_id": "c1", "items": [], "total_cents": 0}.
+  - id: A-FR-009-2
+    specRef: FR-009
+    unit: shop
+    cites: [FR-009]
+    expected: >
+      Stock changes only at checkout; adding items to a cart leaves the stock
+      GET /products reports unchanged.
+  - id: A-FR-010
+    specRef: FR-010
+    unit: shop
+    cites: [FR-010, AC-010]
+    dependsOn: [A-FR-008]
+    expected: >
+      After the checkout of A-FR-008, GET /orders/ord-1 responds 200 with body exactly
+      {"order_id": "ord-1", "status": "confirmed",
+      "items": [{"sku": "sku-apple", "quantity": 2, "line_cents": 240}],
+      "total_cents": 240}.
+  - id: A-FR-011
+    specRef: FR-011
+    unit: shop
+    cites: [FR-011, AC-011]
+    dependsOn: [A-FR-008]
+    expected: >
+      After the checkout of A-FR-008, with cart c2 holding sku-melon quantity 1,
+      POST /carts/c2/checkout responds 201 with a body whose order_id is exactly
+      "ord-2" and whose total_cents is exactly 400.
+  - id: A-FR-012
+    specRef: FR-012
+    unit: shop
+    cites: [FR-012, AC-012]
+    expected: >
+      While the service runs, GET /healthz responds 200 with an empty (zero-byte) body.
+  - id: A-NFR-001
+    specRef: NFR-001
+    unit: shop
+    cites: [NFR-001, AC-013]
+    expected: >
+      Every response that has a body carries the header Content-Type: application/json;
+      in particular GET /products, and POST /carts/c1/items with
+      {"sku": "sku-pear", "quantity": 1}, each respond with that header.
+  - id: A-NFR-002
+    specRef: NFR-002
+    unit: shop
+    cites: [NFR-002, AC-014]
+    expected: >
+      The module's dependencies and imports include no database driver, and the
+      service answers every example in the spec without opening any outbound
+      network connection.
+  - id: A-NFR-003
+    specRef: NFR-003
+    unit: shop
+    cites: [NFR-003, AC-015]
+    expected: >
+      In every response body, price_cents, line_cents and total_cents are JSON
+      integers such as 240, never 2.4 or 240.0.
+  - id: A-NFR-004
+    specRef: NFR-004
+    unit: shop
+    cites: [NFR-004, AC-016]
+    expected: >
+      Started with PORT unset, GET http://localhost:9200/healthz responds 200;
+      started with PORT=9300, GET http://localhost:9300/healthz responds 200.
+  - id: A-EC-001
+    specRef: EC-001
+    unit: shop
+    cites: [EC-001, AC-017]
+    expected: >
+      GET /products/sku-nothing responds 404 with an empty body.
+  - id: A-EC-002
+    specRef: EC-002
+    unit: shop
+    cites: [EC-002, AC-018]
+    expected: >
+      POST /carts/c1/items with {"sku": "sku-pear", "quantity": 1} responds 409 with
+      body exactly {"error": "out_of_stock"}, and GET /carts/c1 afterwards returns
+      the same cart it returned before that request.
+  - id: A-EC-003
+    specRef: EC-003
+    unit: shop
+    cites: [EC-003, AC-019]
+    expected: >
+      With the baseline data, POST /carts/c1/items with {"sku": "sku-apple", "quantity": 11}
+      responds 409 with body exactly {"error": "out_of_stock"}.
+  - id: A-EC-004
+    specRef: EC-004
+    unit: shop
+    cites: [EC-004, AC-020]
+    expected: >
+      POST /carts/c1/items with {"sku": "sku-apple", "quantity": 0} responds 400 with
+      body exactly {"error": "invalid_quantity"}.
+  - id: A-EC-004-2
+    specRef: EC-004
+    unit: shop
+    cites: [EC-004, AC-020]
+    expected: >
+      POST /carts/c1/items with {"sku": "sku-apple", "quantity": -1} responds 400 with
+      body exactly {"error": "invalid_quantity"}.
+  - id: A-EC-005
+    specRef: EC-005
+    unit: shop
+    cites: [EC-005, AC-021]
+    expected: >
+      POST /carts/c1/items with {"sku": "sku-nothing", "quantity": 1} responds 404 with
+      body exactly {"error": "unknown_sku"}.
+  - id: A-EC-006
+    specRef: EC-006
+    unit: shop
+    cites: [EC-006, AC-022]
+    expected: >
+      POST /carts/c9/checkout, where c9 has never been written to, responds 409 with
+      body exactly {"error": "empty_cart"}, and no order is created; a following
+      successful checkout still gets order_id "ord-1".
+  - id: A-EC-007
+    specRef: EC-007
+    unit: shop
+    cites: [EC-007, AC-023]
+    expected: >
+      GET /orders/ord-99 responds 404 with an empty body.

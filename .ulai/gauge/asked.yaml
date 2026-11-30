@@ -1,0 +1,9 @@
+rounds:
+    - spec: bbeeef90546c2a8d75675ed566ce44753cc203d668e75b6bc7a29e1591a0099e
+      length: 14975
+      questions:
+        - ask: Should the baseline catalog stay built into the in-memory service, or be loaded from a Postgres database seeded with fixtures?
+          cites:
+            - Baseline
+            - Persistence
+            - NFR-002

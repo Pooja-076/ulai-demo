@@ -1,0 +1,12 @@
+toolchain:
+  - {id: go, reason: "Language: Go"}
+infrastructure: []
+tools: []
+standIns: []
+interface:
+  kind: cli
+  reach: "binary at {{out}}/greet, one name argument; stdout, stderr and exit status"
+contract:
+  build: [go, build, -o, "{{out}}/greet", ./cmd/greet]
+  test: [go, test, ./...]
+  artifact: "{{out}}/greet"

@@ -1,0 +1,493 @@
+iteration: 3
+specVersion: a127089e1419488c
+verdict: red
+progress: stop
+productTree: deb21fa3f7432fdf231ed708dc0a143c9028dd2297a3f8afc7a5685a562a5443
+checks:
+    - id: toolchain-lock
+      kind: gate
+      status: pass
+      detail: go 1.26.11 at /nix/store/3842m1xgygzk62y8w1cqjay5v615hldb-go-1.26.11/share/go/bin/go
+    - id: A-FR-001
+      kind: assertion
+      specRef: FR-001
+      status: fail
+      want: |
+        Running greet with the single argument "Ada" prints exactly "Hello, Ada" followed by a newline on stdout and exits with status 0; with any other single name argument it prints exactly "Hello, <name>" followed by a newline on stdout and exits 0.
+      got: not shown
+      detail: 'jev: the evidence is too thin: the excerpts bear on the criterion but do not show all it says, and nothing contradicts it'
+      evidence: .ulai/verify/3/evidence.jsonl
+      runs:
+        - id: verify-3-1-1
+          line: 1
+          kind: external
+          command:
+            - go
+            - build
+            - -o
+            - /tmp/ulai-out/greet
+            - ./cmd/greet
+          exitCode: 0
+        - id: verify-3-1-2
+          line: 2
+          kind: external
+          command:
+            - sh
+            - -c
+            - /tmp/ulai-out/greet Ada | od -c; echo "exit=$?"; /tmp/ulai-out/greet Ada >/dev/null; echo "exit=$?"
+          exitCode: 0
+        - id: verify-3-1-3
+          line: 3
+          kind: external
+          command:
+            - sh
+            - -c
+            - for n in Bob Grace "Mary Jane"; do out=$(/tmp/ulai-out/greet "$n" 2>/tmp/err; echo "rc=$?"); printf "%s|stderr=[%s]\n" "$out" "$(cat /tmp/err)"; done; /tmp/ulai-out/greet Linus | od -c
+          exitCode: 0
+        - id: verify-3-1-7
+          line: 7
+          kind: external
+          command:
+            - go
+            - build
+            - -o
+            - /tmp/ulai-out/greet
+            - ./cmd/greet
+          exitCode: 0
+        - id: verify-3-1-8
+          line: 8
+          kind: external
+          command:
+            - sh
+            - -c
+            - out=$(/tmp/ulai-out/greet Ada | od -c | head -2); /tmp/ulai-out/greet Ada >/dev/null; echo "exit=$?"; echo "$out"
+          exitCode: 0
+        - id: verify-3-1-9
+          line: 9
+          kind: external
+          command:
+            - /tmp/ulai-out/greet
+            - Ada
+          exitCode: 0
+        - id: verify-3-1-10
+          line: 10
+          kind: external
+          command:
+            - /tmp/ulai-out/greet
+            - Grace
+          exitCode: 0
+        - id: verify-3-1-11
+          line: 11
+          kind: external
+          command:
+            - sh
+            - -c
+            - 'for n in Bob Grace "Mary Jane"; do o=$(/tmp/ulai-out/greet "$n"; echo "exit=$?"); printf "%s => %s\n" "$n" "$o" | tr "\n" " "; echo; done; printf "Bob stdout bytes: "; /tmp/ulai-out/greet Bob | od -An -c'
+          exitCode: 0
+        - id: verify-3-1-16
+          line: 16
+          kind: external
+          command:
+            - go
+            - build
+            - -o
+            - /tmp/ulai-out/greet
+            - ./cmd/greet
+          exitCode: 0
+        - id: verify-3-1-17
+          line: 17
+          kind: external
+          command:
+            - /tmp/ulai-out/greet
+            - Ada
+          exitCode: 0
+        - id: verify-3-1-18
+          line: 18
+          kind: external
+          command:
+            - /tmp/ulai-out/greet
+            - Grace
+          exitCode: 0
+        - id: verify-3-1-19
+          line: 19
+          kind: external
+          command:
+            - sh
+            - -c
+            - /tmp/ulai-out/greet Ada | od -An -c; /tmp/ulai-out/greet Grace | od -An -c
+          exitCode: 0
+        - id: verify-3-1-23
+          line: 23
+          kind: external
+          command:
+            - go
+            - build
+            - -o
+            - /tmp/ulai-out/greet
+            - ./cmd/greet
+          exitCode: 0
+        - id: verify-3-1-24
+          line: 24
+          kind: external
+          command:
+            - sh
+            - -c
+            - /tmp/ulai-out/greet Ada > /tmp/fr1.out; rc=$?; printf "stdout=%s\n" "$(od -An -c /tmp/fr1.out | tr -s " ")"; echo "exit=$rc"
+          exitCode: 0
+        - id: verify-3-1-25
+          line: 25
+          kind: external
+          command:
+            - /tmp/ulai-out/greet
+            - Ada
+          exitCode: 0
+        - id: verify-3-1-26
+          line: 26
+          kind: external
+          command:
+            - /tmp/ulai-out/greet
+            - Grace
+          exitCode: 0
+        - id: verify-3-1-27
+          line: 27
+          kind: external
+          command:
+            - sh
+            - -c
+            - for n in Bob Linus "Mary Jane"; do out=$(/tmp/ulai-out/greet "$n"; echo "exit=$?"); printf "greet %s -> %s\n" "$n" "$(printf "%s" "$out" | od -An -c | tr -s " " | tr -d "\n")"; done
+          exitCode: 0
+      finding: not-shown
+      claim: greet Ada prints exactly "Hello, Ada" plus a newline on stdout and exits 0, and other single names (Grace, Bob, Linus, Mary Jane) each print exactly "Hello, <name>" plus a newline and exit 0.
+      confidence: 0.5363
+      excerpts:
+        - run: verify-3-1-2
+          stream: stdout
+          text: |
+            0000000   H   e   l   l   o   ,       A   d   a  \n
+            0000013
+            exit=0
+            exit=0
+        - run: verify-3-1-3
+          stream: stdout
+          text: |
+            Hello, Bob
+            rc=0|stderr=[]
+            Hello, Grace
+            rc=0|stderr=[]
+            Hello, Mary Jane
+            rc=0|stderr=[]
+            0000000   H   e   l   l   o   ,       L   i   n   u   s  \n
+            0000015
+        - run: verify-3-1-8
+          stream: stdout
+          from: 1
+          to: 3
+          text: |
+            exit=0
+            0000000   H   e   l   l   o   ,       A   d   a  \n
+            0000013
+        - run: verify-3-1-9
+          stream: stdout
+          from: 1
+          to: 1
+          text: |
+            Hello, Ada
+        - run: verify-3-1-10
+          stream: stdout
+          from: 1
+          to: 1
+          text: |
+            Hello, Grace
+        - run: verify-3-1-11
+          stream: stdout
+          from: 1
+          to: 4
+          text: "Bob => Hello, Bob exit=0 \nGrace => Hello, Grace exit=0 \nMary Jane => Hello, Mary Jane exit=0 \nBob stdout bytes:    H   e   l   l   o   ,       B   o   b  \\n\n"
+        - run: verify-3-1-17
+          stream: stdout
+          from: 1
+          to: 1
+          text: |
+            Hello, Ada
+        - run: verify-3-1-18
+          stream: stdout
+          from: 1
+          to: 1
+          text: |
+            Hello, Grace
+        - run: verify-3-1-19
+          stream: stdout
+          from: 1
+          to: 2
+          text: |4
+               H   e   l   l   o   ,       A   d   a  \n
+               H   e   l   l   o   ,       G   r   a   c   e  \n
+        - run: verify-3-1-25
+          stream: stdout
+          text: |
+            Hello, Ada
+        - run: verify-3-1-24
+          stream: stdout
+          text: |
+            stdout= H e l l o , A d a \n
+            exit=0
+        - run: verify-3-1-26
+          stream: stdout
+          text: |
+            Hello, Grace
+        - run: verify-3-1-27
+          stream: stdout
+          text: |
+            greet Bob ->  H e l l o , B o b \n e x i t = 0
+            greet Linus ->  H e l l o , L i n u s \n e x i t = 0
+            greet Mary Jane ->  H e l l o , M a r y J a n e \n e x i t = 0
+    - id: A-EC-001
+      kind: assertion
+      specRef: EC-001
+      status: pass
+      want: |
+        Running greet with no arguments prints "usage: greet <name>" on stderr and exits with status 2.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/3/evidence.jsonl
+      runs:
+        - id: verify-3-1-4
+          line: 4
+          kind: external
+          command:
+            - sh
+            - -c
+            - '/tmp/ulai-out/greet >/tmp/ec-out 2>/tmp/ec-err; echo "exit=$?"; echo "stderr:"; cat /tmp/ec-err; echo "stdout bytes: $(wc -c </tmp/ec-out)"'
+          exitCode: 0
+        - id: verify-3-1-12
+          line: 12
+          kind: external
+          command:
+            - /tmp/ulai-out/greet
+          exitCode: 2
+        - id: verify-3-1-13
+          line: 13
+          kind: external
+          command:
+            - sh
+            - -c
+            - /tmp/ulai-out/greet 2>/tmp/ec.err >/tmp/ec.out; echo "exit=$?"; echo "stderr=$(cat /tmp/ec.err)"; echo "stdout_bytes=$(wc -c </tmp/ec.out)"
+          exitCode: 0
+      finding: shown
+      claim: 'greet with no arguments writes "usage: greet <name>" to stderr, nothing to stdout, and exits with status 2.'
+      confidence: 0.4858
+      excerpts:
+        - run: verify-3-1-4
+          stream: stdout
+          text: |
+            exit=2
+            stderr:
+            usage: greet <name>
+            stdout bytes: 0
+        - run: verify-3-1-12
+          stream: stderr
+          from: 1
+          to: 1
+          text: |
+            usage: greet <name>
+        - run: verify-3-1-13
+          stream: stdout
+          from: 1
+          to: 3
+          text: |
+            exit=2
+            stderr=usage: greet <name>
+            stdout_bytes=0
+    - id: A-NFR-001
+      kind: assertion
+      specRef: NFR-001
+      status: fail
+      want: |
+        The program uses no network, no database and no upstream services; greet Ada, run with no network access and no database available, still prints "Hello, Ada" and a newline and exits with status 0.
+      got: not shown
+      detail: 'jev: the evidence is missing: no excerpt bears on what the criterion says, so it does not show it, and nothing contradicts it'
+      evidence: .ulai/verify/3/evidence.jsonl
+      runs:
+        - id: verify-3-1-5
+          line: 5
+          kind: external
+          command:
+            - sh
+            - -c
+            - go list -deps ./cmd/greet | grep -v "^internal/" | grep -Ev "^(runtime|unsafe|sync|errors|io|os|syscall|time|unicode|math|strconv|reflect|sort|slices|iter|fmt|cmp|path)(/|$)" ; echo "--- net/sql/http deps:"; go list -deps ./cmd/greet | grep -E "^(net|database|crypto/tls)" || echo none; echo "--- module deps:"; go list -m all
+          exitCode: 0
+        - id: verify-3-1-6
+          line: 6
+          kind: external
+          command:
+            - sh
+            - -c
+            - env -i PATH=/nonexistent HTTP_PROXY=http://127.0.0.1:1 HTTPS_PROXY=http://127.0.0.1:1 DATABASE_URL=postgres://127.0.0.1:1/none /tmp/ulai-out/greet Ada | od -c; env -i /tmp/ulai-out/greet Ada >/dev/null; echo "exit=$?"
+          exitCode: 0
+        - id: verify-3-1-14
+          line: 14
+          kind: external
+          command:
+            - sh
+            - -c
+            - echo "non-std deps:"; go list -deps -f "{{if not .Standard}}{{.ImportPath}}{{end}}" ./cmd/greet; echo "net/db/http/tls/rpc deps:"; go list -deps ./cmd/greet | grep -E "^(net|database|crypto/tls|net/http|net/rpc)(/|$)" || echo "none"; echo "modules:"; go list -m all
+          exitCode: 0
+        - id: verify-3-1-15
+          line: 15
+          kind: external
+          command:
+            - env
+            - -i
+            - HTTP_PROXY=http://127.0.0.1:1
+            - HTTPS_PROXY=http://127.0.0.1:1
+            - ALL_PROXY=socks5://127.0.0.1:1
+            - DATABASE_URL=postgres://127.0.0.1:1/none
+            - sh
+            - -c
+            - out=$(/tmp/ulai-out/greet Ada | od -An -c); /tmp/ulai-out/greet Ada >/dev/null; echo "exit=$?"; echo "stdout bytes:$out"
+          exitCode: 0
+        - id: verify-3-1-20
+          line: 20
+          kind: external
+          command:
+            - sh
+            - -c
+            - go list -deps ./cmd/greet | grep -v -e "^internal/" -e "/internal/" -e "^vendor/"
+          exitCode: 0
+        - id: verify-3-1-21
+          line: 21
+          kind: external
+          command:
+            - sh
+            - -c
+            - echo "network/database packages linked:"; go list -deps ./cmd/greet | grep -E -c "^(net|net/.*|crypto/tls|database/.*|.*grpc.*|.*sql.*)$"; echo "modules in built binary:"; go version -m /tmp/ulai-out/greet | grep -E "^\s+(path|mod|dep)\s"
+          exitCode: 0
+        - id: verify-3-1-22
+          line: 22
+          kind: external
+          command:
+            - env
+            - -i
+            - HTTP_PROXY=http://127.0.0.1:1
+            - HTTPS_PROXY=http://127.0.0.1:1
+            - ALL_PROXY=http://127.0.0.1:1
+            - DATABASE_URL=postgres://127.0.0.1:1/none
+            - /tmp/ulai-out/greet
+            - Ada
+          exitCode: 0
+        - id: verify-3-1-28
+          line: 28
+          kind: external
+          command:
+            - sh
+            - -c
+            - echo "non-std packages:"; go list -deps -f "{{if not .Standard}}{{.ImportPath}}{{end}}" ./cmd/greet; echo "network/database/tls/rpc packages in deps:"; go list -deps ./cmd/greet | grep -cE "^(net|net/.*|crypto/tls|database/.*|.*rpc.*)$"
+          exitCode: 1
+        - id: verify-3-1-29
+          line: 29
+          kind: external
+          command:
+            - sh
+            - -c
+            - 'go list -deps ./cmd/greet > /tmp/deps.txt; echo "all packages linked into greet:"; tr "\n" " " < /tmp/deps.txt; echo; echo "network/database/tls/http/rpc packages: $(grep -E "^(net|net/.*|crypto/tls|database/.*|.*rpc.*)$" /tmp/deps.txt | wc -l)"; echo "modules: $(go list -m all)"'
+          exitCode: 0
+        - id: verify-3-1-30
+          line: 30
+          kind: external
+          command:
+            - env
+            - -i
+            - HTTP_PROXY=http://127.0.0.1:1
+            - HTTPS_PROXY=http://127.0.0.1:1
+            - ALL_PROXY=socks5://127.0.0.1:1
+            - NO_PROXY=
+            - DATABASE_URL=postgres://127.0.0.1:1/none
+            - /tmp/ulai-out/greet
+            - Ada
+          exitCode: 0
+      finding: not-shown
+      claim: go list -deps of the built greet shows only Go standard-library packages plus ulai-demo/cmd/greet, zero net/http/tls/database/rpc packages and no module but ulai-demo, so it uses no network, database or upstream service; run with an empty environment and every proxy and database setting pointed at a dead port, greet Ada still prints "Hello, Ada" plus a newline and exits 0.
+      confidence: 0.6201
+      excerpts:
+        - run: verify-3-1-5
+          stream: stdout
+          text: |
+            ulai-demo/cmd/greet
+            --- net/sql/http deps:
+            none
+            --- module deps:
+            ulai-demo
+        - run: verify-3-1-6
+          stream: stdout
+          text: |
+            0000000   H   e   l   l   o   ,       A   d   a  \n
+            0000013
+            exit=0
+        - run: verify-3-1-14
+          stream: stdout
+          from: 1
+          to: 6
+          text: |
+            non-std deps:
+            ulai-demo/cmd/greet
+            net/db/http/tls/rpc deps:
+            none
+            modules:
+            ulai-demo
+        - run: verify-3-1-15
+          stream: stdout
+          from: 1
+          to: 2
+          text: "exit=0\nstdout bytes:   H   e   l   l   o   ,       A   d   a  \n"
+        - run: verify-3-1-20
+          stream: stdout
+          from: 1
+          to: 22
+          text: |
+            unsafe
+            math/bits
+            runtime
+            errors
+            cmp
+            iter
+            math
+            unicode/utf8
+            strconv
+            sync/atomic
+            sync
+            unicode
+            reflect
+            slices
+            io
+            path
+            syscall
+            time
+            io/fs
+            os
+            fmt
+            ulai-demo/cmd/greet
+        - run: verify-3-1-21
+          stream: stdout
+          from: 1
+          to: 4
+          text: |
+            network/database packages linked:
+            0
+            modules in built binary:
+            	path	ulai-demo/cmd/greet
+        - run: verify-3-1-22
+          stream: stdout
+          from: 1
+          to: 1
+          text: |
+            Hello, Ada
+        - run: verify-3-1-29
+          stream: stdout
+          text: "all packages linked into greet:\ninternal/goarch unsafe internal/abi internal/unsafeheader internal/cpu internal/bytealg internal/byteorder internal/chacha8rand internal/coverage/rtcov internal/godebugs internal/goexperiment internal/goos internal/profilerecord internal/runtime/atomic internal/runtime/syscall/linux math/bits internal/strconv internal/runtime/cgroup internal/runtime/exithook internal/runtime/gc internal/runtime/sys internal/runtime/gc/scan internal/asan internal/msan internal/race internal/runtime/math internal/runtime/maps internal/runtime/pprof/label internal/stringslite internal/trace/tracev2 runtime internal/reflectlite errors cmp iter math unicode/utf8 strconv sync/atomic internal/sync internal/synctest sync unicode reflect slices internal/fmtsort io internal/oserror path internal/bisect internal/godebug syscall time io/fs internal/filepathlite internal/syscall/unix internal/poll internal/syscall/execenv internal/testlog os fmt ulai-demo/cmd/greet \nnetwork/database/tls/http/rpc packages: 0\nmodules: ulai-demo\n"
+        - run: verify-3-1-30
+          stream: stdout
+          text: |
+            Hello, Ada
+closed:
+    - ulai-4103a291-v2-a-ec-001
+    - ulai-4103a291-v1-a-ec-001
+    - ulai-4103a291-mol.1.3

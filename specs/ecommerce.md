@@ -220,3 +220,6 @@ restarts, pagination, concurrent shoppers, and an admin API for editing products
 - EC-007 (from "EC-007: unknown-order"): an unknown order id is not found
 - AC-023 (EC-007, from "EC-007: unknown-order"): GET /orders/ord-99 -> 404 with an empty body
 - Out of scope: authentication, payments, discounts, tax, shipping, persistence across restarts, pagination, concurrent shoppers, an admin API for editing products
+- Answer 1: A - keep the baseline catalog (Apple, Pear, Melon) built into the in-memory service. NFR-002 stays as written: no database.
+- Baseline source: built into the in-memory service at start; no database, no fixtures, no seeding step (answer 1)
+- AC-024 (FR-001, NFR-002, answer 1): the service started on its own, with no database running and no fixtures loaded, answers GET /products with 200 and the three baseline products sku-apple, sku-pear, sku-melon in that order

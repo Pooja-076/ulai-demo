@@ -1,0 +1,17 @@
+toolchain:
+  - {id: go, reason: "Language: Go (## Settled)"}
+infrastructure: []
+tools:
+  - {id: curl, reason: the shop is an HTTP service reached over http}
+standIns: []
+interface:
+  kind: http
+  reach: HTTP on $PORT (default 9200)
+contract:
+  install: []
+  build: [go, build, -o, "{{out}}/shop", ./cmd/shop]
+  test: [go, test, ./...]
+  artifact: ""
+  start: ["{{out}}/shop"]
+  port: PORT
+  run: []

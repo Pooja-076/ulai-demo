@@ -1,0 +1,159 @@
+iteration: 1
+specVersion: a6bedbcce8ac29f1
+verdict: green
+productTree: 3e8ece6863e5d00fb0cb092738b0194c07bbb9ceb366758cb0f33db28412835c
+checks:
+    - id: toolchain-lock
+      kind: gate
+      status: pass
+      detail: go 1.26.11 at /nix/store/3842m1xgygzk62y8w1cqjay5v615hldb-go-1.26.11/share/go/bin/go
+    - id: A-FR-001
+      kind: assertion
+      specRef: FR-001
+      status: pass
+      want: |
+        Running "greet Ada" prints exactly "Hello, Ada" followed by a newline on stdout and exits with status 0; in general, greet run with a single name argument prints exactly "Hello, <name>" followed by a newline on stdout and exits with status 0.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-1
+          line: 1
+          kind: external
+          command:
+            - go
+            - build
+            - -o
+            - /tmp/ulai-out/greet
+            - ./cmd/greet
+          exitCode: 0
+        - id: verify-1-1-2
+          line: 2
+          kind: external
+          command:
+            - sh
+            - -c
+            - '/tmp/ulai-out/greet Ada > /tmp/o1 2>/tmp/e1; echo "exit=$?"; od -c /tmp/o1; echo "stderr bytes: $(wc -c < /tmp/e1)"'
+          exitCode: 0
+        - id: verify-1-1-3
+          line: 3
+          kind: external
+          command:
+            - sh
+            - -c
+            - '/tmp/ulai-out/greet "Grace Hopper" > /tmp/o2 2>/tmp/e2; echo "exit=$?"; od -c /tmp/o2; echo "stderr bytes: $(wc -c < /tmp/e2)"'
+          exitCode: 0
+      finding: shown
+      claim: greet Ada writes exactly "Hello, Ada\n" to stdout with empty stderr and exit 0, and greet "Grace Hopper" writes exactly "Hello, Grace Hopper\n" with exit 0
+      confidence: 0.95
+      excerpts:
+        - run: verify-1-1-2
+          stream: stdout
+          text: |
+            exit=0
+            0000000   H   e   l   l   o   ,       A   d   a  \n
+            0000013
+            stderr bytes: 0
+        - run: verify-1-1-3
+          stream: stdout
+          text: |
+            exit=0
+            0000000   H   e   l   l   o   ,       G   r   a   c   e       H   o   p
+            0000020   p   e   r  \n
+            0000024
+            stderr bytes: 0
+    - id: A-EC-001
+      kind: assertion
+      specRef: EC-001
+      status: pass
+      want: |
+        Running greet with no arguments prints "usage: greet <name>" on stderr and exits with status 2.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-4
+          line: 4
+          kind: external
+          command:
+            - sh
+            - -c
+            - '/tmp/ulai-out/greet > /tmp/o3 2>/tmp/e3; echo "exit=$?"; echo "stdout bytes: $(wc -c < /tmp/o3)"; echo "stderr:"; cat /tmp/e3'
+          exitCode: 0
+      finding: shown
+      claim: 'greet with no arguments exits 2, writes nothing to stdout, and prints "usage: greet <name>" on stderr'
+      confidence: 0.9
+      excerpts:
+        - run: verify-1-1-4
+          stream: stdout
+          text: |
+            exit=2
+            stdout bytes: 0
+            stderr:
+            usage: greet <name>
+    - id: A-NFR-001
+      kind: assertion
+      specRef: NFR-001
+      status: pass
+      want: |
+        Running "greet Ada" with no network access and no database or other service available prints "Hello, Ada" and a newline on stdout and exits with status 0; the program uses no network, no database and no upstream services.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-5
+          line: 5
+          kind: external
+          command:
+            - sh
+            - -c
+            - go list -deps ./cmd/greet | grep -v "^internal/" | tr "\n" " "; echo
+          exitCode: 0
+        - id: verify-1-1-6
+          line: 6
+          kind: external
+          command:
+            - sh
+            - -c
+            - cat go.mod; echo ---; go list -m all
+          exitCode: 0
+        - id: verify-1-1-7
+          line: 7
+          kind: external
+          command:
+            - sh
+            - -c
+            - unshare -rn sh -c "/tmp/ulai-out/greet Ada; echo exit=\$?" 2>&1 || env -i HTTP_PROXY=http://127.0.0.1:1 /tmp/ulai-out/greet Ada; echo done
+          exitCode: 0
+        - id: verify-1-1-8
+          line: 8
+          kind: external
+          command:
+            - sh
+            - -c
+            - env -i HTTP_PROXY=http://127.0.0.1:1 HTTPS_PROXY=http://127.0.0.1:1 /tmp/ulai-out/greet Ada > /tmp/o4; echo "exit=$?"; od -c /tmp/o4
+          exitCode: 0
+      finding: shown
+      claim: The built program depends only on Go standard library packages (no net, database/sql or third-party modules; go.mod has no requirements), and with an empty environment and unreachable proxies greet Ada still prints exactly "Hello, Ada\n" and exits 0
+      confidence: 0.8
+      excerpts:
+        - run: verify-1-1-5
+          stream: stdout
+          text: "unsafe math/bits runtime errors cmp iter math unicode/utf8 strconv sync/atomic sync unicode reflect slices io path syscall time io/fs os fmt greet/cmd/greet \n"
+        - run: verify-1-1-6
+          stream: stdout
+          text: |
+            module greet
+
+            go 1.26.11
+            ---
+            greet
+        - run: verify-1-1-8
+          stream: stdout
+          text: |
+            exit=0
+            0000000   H   e   l   l   o   ,       A   d   a  \n
+            0000013
+closed:
+    - ulai-c5304248-mol.1.1
+    - ulai-c5304248-mol.1.2
+    - ulai-c5304248-mol.1.3
+    - ulai-c5304248-mol.1.4
+    - ulai-c5304248-mol.1

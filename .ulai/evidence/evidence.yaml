@@ -1,0 +1,200 @@
+forgeId: ulai-4103a291
+run: ulai-4103a291
+specPath: specs/greet.md
+specVersion: a127089e1419488c
+outcome: exhausted
+forgeHead: 214b7d9375b0863f1c3a3f507883861d4dd2c544
+iterations:
+    - iteration: 1
+      verdict: red
+      passed: 1
+      failed: 3
+      judged: 0
+      proven: 0
+      progress: continue
+    - iteration: 2
+      verdict: red
+      passed: 1
+      failed: 3
+      judged: 0
+      proven: 0
+      progress: stop
+build:
+    - iteration: 1
+      rounds: 1
+      verdict: green
+    - iteration: 2
+      rounds: 1
+      verdict: green
+molecule:
+    root: ulai-4103a291-mol
+    completed: 0
+    inProgress: 0
+    total: 1
+    percent: 0
+evidence: verify@2
+criteria:
+    - id: toolchain-lock
+      status: pass
+      reason: go 1.26.11 at /nix/store/3842m1xgygzk62y8w1cqjay5v615hldb-go-1.26.11/share/go/bin/go
+    - id: A-FR-001
+      specRef: FR-001
+      text: |
+        Running greet with the single argument "Ada" prints exactly "Hello, Ada" followed by a newline on stdout and exits with status 0; with any other single name argument it prints exactly "Hello, <name>" followed by a newline on stdout and exits 0.
+      status: fail
+      finding: contradicted
+      claim: greet Ada prints exactly "Hello, Ada\n" (od shows bytes) and exits 0; greet Grace prints exactly "Hello, Grace\n" and exits 0
+      reason: an excerpt or a run in the summary shows the product doing something other than what the criterion says
+      confidence: 0.8083
+      excerpts:
+        - run: verify-2-1-2
+          stream: stdout
+          text: |
+            0000000   H   e   l   l   o   ,       A   d   a  \n
+            0000013
+            exit=0
+            Hello, Ada
+            exit=0
+        - run: verify-2-1-3
+          stream: stdout
+          text: |
+            0000000   H   e   l   l   o   ,       G   r   a   c   e  \n
+            0000015
+            Hello, Grace
+            exit=0
+      contradiction:
+        run: verify-2-1-3
+        stream: stdout
+        text: |
+            0000000   H   e   l   l   o   ,       G   r   a   c   e  \n
+            0000015
+            Hello, Grace
+            exit=0
+      evidence: .ulai/verify/2/evidence.jsonl
+      runs:
+        - verify-2-1-1
+        - verify-2-1-2
+        - verify-2-1-3
+    - id: A-EC-001
+      specRef: EC-001
+      text: |
+        Running greet with no arguments prints "usage: greet <name>" on stderr and exits with status 2.
+      status: fail
+      finding: contradicted
+      claim: 'greet with no arguments writes "usage: greet <name>" to stderr, nothing to stdout, and exits 2'
+      reason: an excerpt or a run in the summary shows the product doing something other than what the criterion says
+      confidence: 0.8153
+      excerpts:
+        - run: verify-2-1-4
+          stream: stdout
+          text: |
+            exit=2
+            stderr:
+            usage: greet <name>
+            stdout bytes: 0
+      contradiction:
+        run: verify-2-1-4
+        stream: stdout
+        text: |
+            exit=2
+            stderr:
+            usage: greet <name>
+            stdout bytes: 0
+      evidence: .ulai/verify/2/evidence.jsonl
+      runs:
+        - verify-2-1-4
+    - id: A-NFR-001
+      specRef: NFR-001
+      text: |
+        The program uses no network, no database and no upstream services; greet Ada, run with no network access and no database available, still prints "Hello, Ada" and a newline and exits with status 0.
+      status: fail
+      finding: contradicted
+      claim: the built program depends on no net, database or third-party package (only the ulai-demo module itself), and with an emptied environment and unreachable proxy/database endpoints greet Ada still prints "Hello, Ada" and exits 0
+      reason: an excerpt or a run in the summary shows the product doing something other than what the criterion says
+      confidence: 0.622
+      excerpts:
+        - run: verify-2-1-6
+          stream: stdout
+          text: |
+            network/db/third-party deps: 0
+            ulai-demo
+        - run: verify-2-1-8
+          stream: stdout
+          text: |
+            Hello, Ada
+            exit=0
+      contradiction:
+        run: verify-2-1-2
+        text: |
+            0000000   H   e   l   l   o   ,       A   d   a  \n
+            0000013
+            exit=0
+            Hello, Ada
+            exit=0
+      evidence: .ulai/verify/2/evidence.jsonl
+      runs:
+        - verify-2-1-5
+        - verify-2-1-6
+        - verify-2-1-7
+        - verify-2-1-8
+jev:
+    progressSignal: true
+delivery:
+    branch: ulai-4103a291-delivery
+    base: b5c7b3884197ac252e5faeacf00b70f1cc021515
+    head: 98ed436a8e8d95b6f2a26826d7c752077b317f46
+    commits:
+        - sha: 111391c157eb92830a864fc39a3beae098619768
+          subject: Record settled requirements for greet
+        - sha: 75cfa3fd02dd9b5623c5add6b4701ba14f958634
+          subject: Add greet command with name and usage
+        - sha: 98ed436a8e8d95b6f2a26826d7c752077b317f46
+          subject: Guard greet against network and database use
+    regroup:
+        outcome: done
+        base: b5c7b3884197ac252e5faeacf00b70f1cc021515
+        originalHead: 0262e189e047985dc24d2ed6ba42328ae89fdea1
+        newHead: 98ed436a8e8d95b6f2a26826d7c752077b317f46
+        decisions:
+            - gate: polish
+              chose: no-change
+              why: product reviewed; no bug, risk or lean finding with a concrete case
+            - gate: codebase-index
+              chose: skip
+              why: unattended; existing fresh index unavailable
+            - gate: hygiene-findings
+              chose: accept-all
+              why: unattended default
+            - gate: cluster-proposal
+              chose: keep logical groups
+              why: 'finish-regroup rules win over whole-branch collapse: spec documentation stays apart; skeleton, greet and usage commits each hold their own tests and build one command, so they fold together; the dependency guard test is a separate non-functional concern'
+            - gate: plan-review
+              chose: accept
+              why: unattended default
+            - gate: ai-coauthor-autofix
+              chose: not needed
+              why: no AI co-author found
+        plan:
+            - action: reword
+              commit: fbc8dc4cbdc4a3d93e6a9b37faa3f0bbd92f07b6
+              subject: Record settled requirements for greet
+            - action: reword
+              commit: 4e08d86ac05f7eda1290524d29883ae24c5edbad
+              subject: Add greet command with name and usage
+            - action: fixup
+              commit: 5c4d82d0d412e603a11e4a9af6a2053c5d009993
+              subject: Greet a single name on stdout
+            - action: fixup
+              commit: f52c8c341f1a1f8594848f69663abbc2aef8bf8a
+              subject: Print usage and exit 2 when no name is given
+            - action: reword
+              commit: 0262e189e047985dc24d2ed6ba42328ae89fdea1
+              subject: Guard greet against network and database use
+        validation:
+            cleanWorktree: true
+            noAICoauthor: true
+            noConflictMarkers: true
+            noSquashResidue: true
+            style: true
+            tests: true
+        detail: 3 commits on base; tree b2e959249094 identical to original head; go test ./... passed.

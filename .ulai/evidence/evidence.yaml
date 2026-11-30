@@ -1,0 +1,63 @@
+forgeId: ulai-42279c76
+run: ulai-42279c76
+specPath: specs/ecommerce.md
+specVersion: ""
+outcome: failed
+forgeHead: a7f9b552255302cede41946e4343a68ccae1fe17
+iterations: []
+evidence: ""
+jev:
+    progressSignal: false
+delivery:
+    branch: ""
+    base: ""
+    head: ""
+    commits: []
+ran:
+    - step: settle
+      iteration: 1
+      envIteration: 0
+      attempt: 1
+      class: done
+      commit: a71ed5861a3603a943089f24e93585ee2914f319
+    - step: gauge
+      iteration: 1
+      envIteration: 0
+      attempt: 1
+      class: wall
+    - step: gauge
+      iteration: 1
+      envIteration: 0
+      attempt: 2
+      class: done
+      commit: 565d365334812b6c97b1da000f5b6f243375e282
+    - step: env-derive
+      iteration: 1
+      envIteration: 0
+      attempt: 1
+      class: done
+      commit: a7f9b552255302cede41946e4343a68ccae1fe17
+    - step: env-prepare
+      iteration: 1
+      envIteration: 0
+      attempt: 1
+      class: gate
+    - step: env-prepare
+      iteration: 1
+      envIteration: 0
+      attempt: 2
+      class: gate
+failure:
+    step: env-prepare
+    iteration: 1
+    envIteration: 0
+    attempt: 2
+    job: env-prepare-i1-e0-a2-42279c76
+    class: gate
+    reason: StepFailed
+    message: |-
+        env-prepare failed after 2 attempts: gate: the toolchain lock does not resolve: devbox could not install go@1.26, curl: devbox install: exit status 1: Warning: Your devbox.json at /tmp/ulai-devbox-1768924351 contains packages in legacy format. Please run `devbox update` to update your devbox.json.
+        Info: Ensuring packages are installed.
+        Error: GET https://www.nixsearch.com/v2/resolve?name=go&version=1.26: Get "https://www.nixsearch.com/v2/resolve?name=go&version=1.26": tls: failed to verify certificate: x509: certificate signed by unknown authority
+    logTail: |
+        ulai phase run: {"outcome":"gate","detail":"the toolchain lock does not resolve: devbox could not install go@1.26, curl: devbox install: exit status 1: Warning: Your devbox.json at /tmp/ulai-devbox-1768924351 contains packages in legacy format. Please run `devbox update` to update your devbox.json.\nInfo: Ensuring packages are installed.\nError: GET https://www.nixsearch.com/v2/resolve?name=go\u0026version=1.26: Get \"https://www.nixsearch.com/v2/resolve?name=go\u0026version=1.26\": tls: failed to verify certificate: x509: certificate signed by unknown authority"}

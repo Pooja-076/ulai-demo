@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -61,5 +62,26 @@ func TestNoArgsPrintsUsageAndExits2(t *testing.T) {
 	stdout, stderr, code := run(t)
 	if stdout != "" || stderr != "usage: greet <name>\n" || code != 2 {
 		t.Fatalf("got stdout %q stderr %q code %d, want empty, usage line, 2", stdout, stderr, code)
+	}
+}
+
+func TestUsesNoNetworkOrDatabasePackages(t *testing.T) {
+	out, err := exec.Command("go", "list", "-deps", ".").Output()
+	if err != nil {
+		t.Fatalf("go list: %v", err)
+	}
+	for _, pkg := range strings.Fields(string(out)) {
+		if pkg == "net" || strings.HasPrefix(pkg, "net/") || strings.HasPrefix(pkg, "database/") {
+			t.Errorf("program depends on %s", pkg)
+		}
+	}
+}
+
+func TestGreetsWithEmptyEnvironment(t *testing.T) {
+	cmd := exec.Command(binPath, "Ada")
+	cmd.Env = []string{}
+	out, err := cmd.Output()
+	if err != nil || string(out) != "Hello, Ada\n" {
+		t.Fatalf("got %q err %v", out, err)
 	}
 }

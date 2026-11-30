@@ -1,0 +1,60 @@
+branch: ulai-4103a291-delivery
+base: b5c7b3884197ac252e5faeacf00b70f1cc021515
+head: 98ed436a8e8d95b6f2a26826d7c752077b317f46
+forgeHead: 214b7d9375b0863f1c3a3f507883861d4dd2c544
+tree: b2e959249094b4743bd3e1ec92463b2dc12b8add
+commits:
+    - sha: 111391c157eb92830a864fc39a3beae098619768
+      subject: Record settled requirements for greet
+    - sha: 75cfa3fd02dd9b5623c5add6b4701ba14f958634
+      subject: Add greet command with name and usage
+    - sha: 98ed436a8e8d95b6f2a26826d7c752077b317f46
+      subject: Guard greet against network and database use
+regroup:
+    outcome: done
+    base: b5c7b3884197ac252e5faeacf00b70f1cc021515
+    originalHead: 0262e189e047985dc24d2ed6ba42328ae89fdea1
+    newHead: 98ed436a8e8d95b6f2a26826d7c752077b317f46
+    decisions:
+        - gate: polish
+          chose: no-change
+          why: product reviewed; no bug, risk or lean finding with a concrete case
+        - gate: codebase-index
+          chose: skip
+          why: unattended; existing fresh index unavailable
+        - gate: hygiene-findings
+          chose: accept-all
+          why: unattended default
+        - gate: cluster-proposal
+          chose: keep logical groups
+          why: 'finish-regroup rules win over whole-branch collapse: spec documentation stays apart; skeleton, greet and usage commits each hold their own tests and build one command, so they fold together; the dependency guard test is a separate non-functional concern'
+        - gate: plan-review
+          chose: accept
+          why: unattended default
+        - gate: ai-coauthor-autofix
+          chose: not needed
+          why: no AI co-author found
+    plan:
+        - action: reword
+          commit: fbc8dc4cbdc4a3d93e6a9b37faa3f0bbd92f07b6
+          subject: Record settled requirements for greet
+        - action: reword
+          commit: 4e08d86ac05f7eda1290524d29883ae24c5edbad
+          subject: Add greet command with name and usage
+        - action: fixup
+          commit: 5c4d82d0d412e603a11e4a9af6a2053c5d009993
+          subject: Greet a single name on stdout
+        - action: fixup
+          commit: f52c8c341f1a1f8594848f69663abbc2aef8bf8a
+          subject: Print usage and exit 2 when no name is given
+        - action: reword
+          commit: 0262e189e047985dc24d2ed6ba42328ae89fdea1
+          subject: Guard greet against network and database use
+    validation:
+        cleanWorktree: true
+        noAICoauthor: true
+        noConflictMarkers: true
+        noSquashResidue: true
+        style: true
+        tests: true
+    detail: 3 commits on base; tree b2e959249094 identical to original head; go test ./... passed.

@@ -32,3 +32,4 @@ EC-001: missing-name
 ## Out of scope
 
 - Multiple names, flags, localisation, colour output.
+- Reading the name from standard input or an environment variable.

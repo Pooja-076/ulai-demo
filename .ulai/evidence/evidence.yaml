@@ -1,0 +1,65 @@
+forgeId: ulai-58d3a75b
+run: ulai-58d3a75b
+specPath: specs/ecommerce.md
+specVersion: ""
+outcome: failed
+forgeHead: 09b4a5d303ff0dcf1a943081290a74c845bcbe44
+iterations: []
+evidence: ""
+jev:
+    progressSignal: false
+delivery:
+    branch: ""
+    base: ""
+    head: ""
+    commits: []
+ran:
+    - step: settle
+      iteration: 1
+      envIteration: 0
+      attempt: 1
+      class: deadline
+    - step: settle
+      iteration: 1
+      envIteration: 0
+      attempt: 2
+      class: harness
+failure:
+    step: settle
+    iteration: 1
+    envIteration: 0
+    attempt: 2
+    job: settle-i1-e0-a2-58d3a75b
+    class: harness
+    reason: StepFailed
+    message: |-
+        settle failed after 2 attempts: harness: beads: bd init --server: exit status 1: refusing to auto-apply 26 pending schema migrations to a shared server database (v40 -> v66): migrating would lock out every co-resident bd client still on the old schema (#5920)
+
+          This database is served to multiple clients (dolt sql-server /
+          proxied-server mode). Applying schema migrations promotes the schema
+          version for EVERY client at once: bd clients still running an older
+          version will refuse this database until they are upgraded.
+
+          To migrate (explicit consent):
+            1. Upgrade bd on every client of this server first (or accept that
+               older clients refuse until they are upgraded).
+            2. Then run, once, from a workspace already set up against this
+               server:
+                bd migrate schema
+                (bd migrate schema --global for the shared global database;
+                BD_ALLOW_REMOTE_MIGRATE=1 bd <cmd> in scripted/CI use)
+
+          Read commands keep working against the current schema in the meantime;
+          writes stay refused until the schema is migrated.
+
+          If the migration then reports dirty tables, that working set has to be
+          committed first — see the recovery the dirty-table error names; do not
+          re-run this command in a loop.
+
+          This workspace was NOT created — bd init stopped before writing
+          .beads/metadata.json, so `bd migrate schema` cannot be run from here yet.
+          Either run it from a workspace already set up against this server, or
+          join and migrate in one step once every client is upgraded:
+                BD_ALLOW_REMOTE_MIGRATE=1 bd init …
+    logTail: |
+        ulai phase run: {"outcome":"harness","detail":"beads: bd init --server: exit status 1: refusing to auto-apply 26 pending schema migrations to a shared server database (v40 -\u003e v66): migrating would lock out every co-resident bd client still on the old schema (#5920)\n\n  This database is served to multiple clients (dolt sql-server /\n  proxied-server mode). Applying schema migrations promotes the schema\n  version for EVERY client at once: bd clients still running an older\n  version will refuse this database until they are upgraded.\n\n  To migrate (explicit consent):\n    1. Upgrade bd on every client of this server first (or accept that\n       older clients refuse until they are upgraded).\n    2. Then run, once, from a workspace already set up against this\n       server:\n        bd migrate schema\n        (bd migrate schema --global for the shared global database;\n        BD_ALLOW_REMOTE_MIGRATE=1 bd \u003ccmd\u003e in scripted/CI use)\n\n  Read commands keep working against the current schema in the meantime;\n  writes stay refused until the schema is migrated.\n\n  If the migration then reports dirty tables, that working set has to be\n  committed first — see the recovery the dirty-table error names; do not\n  re-run this command in a loop.\n\n  This workspace was NOT created — bd init stopped before writing\n  .beads/metadata.json, so `bd migrate schema` cannot be run from here yet.\n  Either run it from a workspace already set up against this server, or\n  join and migrate in one step once every client is upgraded:\n        BD_ALLOW_REMOTE_MIGRATE=1 bd init …"}

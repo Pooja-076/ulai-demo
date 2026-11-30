@@ -1,0 +1,230 @@
+specVersionId: 30731a352888b707
+assertions:
+  - id: A-FR-001
+    specRef: FR-001
+    unit: shop
+    cites: [FR-001, AC-001]
+    expected: >
+      Right after start, GET /products returns 200 with body
+      [{"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 10},
+      {"sku": "sku-pear", "name": "Pear", "price_cents": 150, "stock": 0},
+      {"sku": "sku-melon", "name": "Melon", "price_cents": 400, "stock": 3}],
+      the three products in catalog order.
+  - id: A-NFR-001
+    specRef: NFR-001
+    unit: shop
+    cites: [NFR-001, AC-014, EC-002]
+    expected: >
+      Every response that has a body carries the header Content-Type: application/json;
+      in particular GET /products and the 409 out_of_stock response from EC-002 each
+      carry Content-Type: application/json.
+  - id: A-EC-004
+    specRef: EC-004
+    unit: shop
+    cites: [EC-004, AC-022]
+    expected: >
+      POST /carts/c1/items with {"sku": "sku-apple", "quantity": 0} returns 400 with body
+      {"error": "invalid_quantity"}, and the same with "quantity": -1.
+  - id: A-FR-002
+    specRef: FR-002
+    unit: shop
+    cites: [FR-002, AC-002]
+    expected: >
+      Right after start, GET /products/sku-apple returns 200 with body
+      {"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 10}.
+  - id: A-FR-010
+    specRef: FR-010
+    unit: shop
+    cites: [FR-010, AC-010, AC-008]
+    expected: >
+      After the checkout in AC-008, GET /orders/ord-1 returns 200 with body
+      {"order_id": "ord-1", "status": "confirmed",
+      "items": [{"sku": "sku-apple", "quantity": 2, "line_cents": 240}], "total_cents": 240}.
+  - id: A-FR-004
+    specRef: FR-004
+    unit: shop
+    cites: [FR-004, AC-004]
+    expected: >
+      With c1 holding sku-apple quantity 2, POST /carts/c1/items with
+      {"sku": "sku-melon", "quantity": 1} returns 201 with body {"cart_id": "c1",
+      "items": [{"sku": "sku-apple", "quantity": 2}, {"sku": "sku-melon", "quantity": 1}],
+      "total_cents": 640}; items are listed in the order their skus were first added.
+  - id: A-NFR-005
+    specRef: NFR-005
+    unit: shop
+    cites: [NFR-005, AC-018, AC-001, AC-008]
+    expected: >
+      Every money value is an integer number of cents; in the responses of AC-001 and
+      AC-008, price_cents, line_cents and total_cents are JSON integers such as 120 and
+      240, never 1.2 or 240.0.
+  - id: A-EC-003
+    specRef: EC-003
+    unit: shop
+    cites: [EC-003, AC-021]
+    expected: >
+      Right after start, POST /carts/c1/items with {"sku": "sku-apple", "quantity": 11}
+      returns 409 with body {"error": "out_of_stock"}.
+  - id: A-FR-005
+    specRef: FR-005
+    unit: shop
+    cites: [FR-005, AC-005]
+    expected: >
+      With c1 holding sku-apple quantity 2, POST /carts/c1/items with
+      {"sku": "sku-apple", "quantity": 1} returns 201 with body {"cart_id": "c1",
+      "items": [{"sku": "sku-apple", "quantity": 3}], "total_cents": 360}.
+  - id: A-EC-002
+    specRef: EC-002
+    unit: shop
+    cites: [EC-002, AC-020]
+    expected: >
+      POST /carts/c1/items with {"sku": "sku-pear", "quantity": 1} returns 409 with body
+      {"error": "out_of_stock"}.
+  - id: A-EC-002-2
+    specRef: EC-002
+    unit: shop
+    cites: [EC-002, AC-020]
+    expected: >
+      After that rejected add of sku-pear, GET /carts/c1 returns the same body it
+      returned before the add (the cart is unchanged).
+  - id: A-EC-006
+    specRef: EC-006
+    unit: shop
+    cites: [EC-006, AC-024]
+    expected: >
+      Right after start, POST /carts/c9/checkout returns 409 with body
+      {"error": "empty_cart"}.
+  - id: A-EC-006-2
+    specRef: EC-006
+    unit: shop
+    cites: [EC-006, AC-024]
+    expected: >
+      After that rejected checkout of the empty cart c9, GET /orders/ord-1 returns 404
+      (no order was created).
+  - id: A-EC-005
+    specRef: EC-005
+    unit: shop
+    cites: [EC-005, AC-023]
+    expected: >
+      POST /carts/c1/items with {"sku": "sku-nothing", "quantity": 1} returns 404 with
+      body {"error": "unknown_sku"}.
+  - id: A-EC-001
+    specRef: EC-001
+    unit: shop
+    cites: [EC-001, AC-019]
+    expected: >
+      GET /products/sku-nothing returns 404 and a body of zero bytes.
+  - id: A-NFR-004
+    specRef: NFR-004
+    unit: shop
+    cites: [NFR-004, AC-017]
+    expected: >
+      Started with PORT unset, GET http://localhost:9200/healthz returns 200.
+  - id: A-NFR-004-2
+    specRef: NFR-004
+    unit: shop
+    cites: [NFR-004, AC-017]
+    expected: >
+      Started with PORT=9300, GET http://localhost:9300/healthz returns 200.
+  - id: A-FR-003
+    specRef: FR-003
+    unit: shop
+    cites: [FR-003, AC-003]
+    expected: >
+      Right after start, POST /carts/c1/items with {"sku": "sku-apple", "quantity": 2}
+      returns 201 with body {"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}],
+      "total_cents": 240}.
+  - id: A-FR-008
+    specRef: FR-008
+    unit: shop
+    cites: [FR-008, AC-008]
+    expected: >
+      With c1 holding sku-apple quantity 2 and no order made, POST /carts/c1/checkout
+      returns 201 with body {"order_id": "ord-1", "status": "confirmed",
+      "items": [{"sku": "sku-apple", "quantity": 2, "line_cents": 240}], "total_cents": 240}.
+  - id: A-FR-009
+    specRef: FR-009
+    unit: shop
+    cites: [FR-009, AC-009, AC-008]
+    expected: >
+      After the checkout in AC-008, GET /products/sku-apple returns body
+      {"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 8}
+      (stock lowered by the ordered quantity).
+  - id: A-FR-009-2
+    specRef: FR-009
+    unit: shop
+    cites: [FR-009, AC-009, AC-008]
+    expected: >
+      After the checkout in AC-008, GET /carts/c1 returns body
+      {"cart_id": "c1", "items": [], "total_cents": 0} (the cart is emptied).
+  - id: A-FR-011
+    specRef: FR-011
+    unit: shop
+    cites: [FR-011, AC-011, AC-008]
+    expected: >
+      After the checkout in AC-008, with c2 holding sku-melon quantity 1,
+      POST /carts/c2/checkout returns 201 with a body whose order_id is "ord-2"
+      and whose total_cents is 400; order ids are ord-1, ord-2, ... in the order
+      checkouts succeed.
+  - id: A-FR-013
+    specRef: FR-013
+    unit: shop
+    cites: [FR-013, AC-013]
+    expected: >
+      Right after start, GET /carts/c9 (a cart never written to) returns 200 with body
+      {"cart_id": "c9", "items": [], "total_cents": 0}.
+  - id: A-NFR-003
+    specRef: NFR-003
+    unit: shop
+    cites: [NFR-003, AC-016]
+    expected: >
+      Every start begins with exactly the three initial products, no carts and no
+      orders: after a checkout of sku-apple quantity 2, restarting the service and
+      calling GET /products returns sku-apple with stock 10 again, and GET /orders/ord-1
+      returns 404.
+  - id: A-NFR-003-2
+    specRef: NFR-003
+    unit: shop
+    cites: [NFR-003]
+    expected: >
+      The initial state is created by the service itself and not loaded from a
+      database, file or fixture.
+  - id: A-EC-007
+    specRef: EC-007
+    unit: shop
+    cites: [EC-007, AC-025]
+    expected: >
+      GET /orders/ord-99 returns 404 and a body of zero bytes.
+  - id: A-FR-007
+    specRef: FR-007
+    unit: shop
+    cites: [FR-007, AC-007]
+    expected: >
+      With c1 holding sku-apple quantity 2 and sku-melon quantity 1,
+      DELETE /carts/c1/items/sku-melon returns 200 with body {"cart_id": "c1",
+      "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}.
+  - id: A-NFR-002
+    specRef: NFR-002
+    unit: shop
+    cites: [NFR-002, AC-015]
+    expected: >
+      The dependencies of ./cmd/shop include no database driver package.
+  - id: A-NFR-002-2
+    specRef: NFR-002
+    unit: shop
+    cites: [NFR-002, AC-015]
+    expected: >
+      The service makes no outbound network call, and serves every example in the
+      settled spec with outbound network blocked.
+  - id: A-FR-006
+    specRef: FR-006
+    unit: shop
+    cites: [FR-006, AC-006]
+    expected: >
+      With c1 holding sku-apple quantity 2, GET /carts/c1 returns 200 with body
+      {"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}.
+  - id: A-FR-012
+    specRef: FR-012
+    unit: shop
+    cites: [FR-012, AC-012]
+    expected: >
+      GET /healthz returns 200 and a body of zero bytes.

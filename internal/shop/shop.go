@@ -49,6 +49,8 @@ func NewHandler() http.Handler {
 	mux.HandleFunc("GET /products", s.listProducts)
 	mux.HandleFunc("GET /products/{sku}", s.getProduct)
 	mux.HandleFunc("POST /carts/{id}/items", s.addItem)
+	mux.HandleFunc("GET /carts/{id}", s.viewCart)
+	mux.HandleFunc("DELETE /carts/{id}/items/{sku}", s.removeItem)
 	return mux
 }
 
@@ -126,4 +128,24 @@ func (s *server) addItem(w http.ResponseWriter, r *http.Request) {
 	}
 	s.carts[id] = items
 	writeJSON(w, http.StatusCreated, s.cartView(id))
+}
+
+func (s *server) viewCart(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	writeJSON(w, http.StatusOK, s.cartView(r.PathValue("id")))
+}
+
+func (s *server) removeItem(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	id, sku := r.PathValue("id"), r.PathValue("sku")
+	kept := []CartItem{}
+	for _, it := range s.carts[id] {
+		if it.SKU != sku {
+			kept = append(kept, it)
+		}
+	}
+	s.carts[id] = kept
+	writeJSON(w, http.StatusOK, s.cartView(id))
 }

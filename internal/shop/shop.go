@@ -66,6 +66,11 @@ func NewHandler() http.Handler {
 		carts: map[string][]CartItem{},
 	}
 	mux := http.NewServeMux()
+	// Anything not routed below answers 404 with an empty body, so no
+	// response carries a non-JSON body.
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	})
 	mux.HandleFunc("GET /healthz", s.healthz)
 	mux.HandleFunc("GET /products", s.listProducts)
 	mux.HandleFunc("GET /products/{sku}", s.getProduct)

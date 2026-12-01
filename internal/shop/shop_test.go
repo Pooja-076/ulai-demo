@@ -262,3 +262,28 @@ func TestOrderIdsCountUp(t *testing.T) {
 		t.Fatalf("got %+v", o)
 	}
 }
+
+func TestEveryResponseWithBodyIsJSON(t *testing.T) {
+	h := NewHandler()
+	add(t, h, "c1", "sku-apple", 2)
+	reqs := [][3]string{
+		{"GET", "/products", ""},
+		{"GET", "/products/sku-apple", ""},
+		{"GET", "/products/sku-nothing", ""},
+		{"GET", "/carts/c1", ""},
+		{"POST", "/carts/c1/items", `{"sku": "sku-pear", "quantity": 1}`},
+		{"POST", "/carts/c1/items", `not json`},
+		{"POST", "/carts/c9/checkout", ""},
+		{"GET", "/orders/ord-99", ""},
+		{"GET", "/healthz", ""},
+		{"GET", "/nowhere", ""},
+		{"PUT", "/products", ""},
+		{"DELETE", "/healthz", ""},
+	}
+	for _, r := range reqs {
+		code, body, hdr := do(t, h, r[0], r[1], r[2])
+		if body != "" && hdr.Get("Content-Type") != "application/json" {
+			t.Errorf("%s %s -> %d %q: Content-Type %q", r[0], r[1], code, body, hdr.Get("Content-Type"))
+		}
+	}
+}

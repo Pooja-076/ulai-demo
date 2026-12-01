@@ -28,6 +28,10 @@ type Cart struct {
 	TotalCents int        `json:"total_cents"`
 }
 
+type errBody struct {
+	Error string `json:"error"`
+}
+
 type server struct {
 	mu       sync.Mutex
 	products []*Product
@@ -108,13 +112,32 @@ func (s *server) cartView(id string) Cart {
 func (s *server) addItem(w http.ResponseWriter, r *http.Request) {
 	var req CartItem
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		w.WriteHeader(http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, errBody{"invalid_quantity"})
+		return
+	}
+	if req.Quantity <= 0 {
+		writeJSON(w, http.StatusBadRequest, errBody{"invalid_quantity"})
 		return
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	p := s.find(req.SKU)
+	if p == nil {
+		writeJSON(w, http.StatusNotFound, errBody{"unknown_sku"})
+		return
+	}
 	id := r.PathValue("id")
 	items := s.carts[id]
+	held := 0
+	for _, it := range items {
+		if it.SKU == req.SKU {
+			held = it.Quantity
+		}
+	}
+	if held+req.Quantity > p.Stock {
+		writeJSON(w, http.StatusConflict, errBody{"out_of_stock"})
+		return
+	}
 	merged := false
 	for i := range items {
 		if items[i].SKU == req.SKU {

@@ -142,3 +142,43 @@ func TestRemoveFromCart(t *testing.T) {
 	}
 	jsonEq(t, body, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}`)
 }
+
+func TestAddRefusals(t *testing.T) {
+	cases := []struct {
+		name string
+		sku  string
+		qty  int
+		code int
+		err  string
+	}{
+		{"out of stock", "sku-pear", 1, 409, "out_of_stock"},
+		{"more than stock", "sku-apple", 10, 409, "out_of_stock"},
+		{"zero quantity", "sku-apple", 0, 400, "invalid_quantity"},
+		{"negative quantity", "sku-apple", -1, 400, "invalid_quantity"},
+		{"unknown sku", "sku-nothing", 1, 404, "unknown_sku"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			h := NewHandler()
+			_, before, _ := do(t, h, "GET", "/carts/c1", "")
+			code, body := add(t, h, "c1", c.sku, c.qty)
+			if code != c.code {
+				t.Fatalf("code %d, want %d", code, c.code)
+			}
+			jsonEq(t, body, `{"error": "`+c.err+`"}`)
+			_, after, _ := do(t, h, "GET", "/carts/c1", "")
+			if before != after {
+				t.Fatalf("cart changed: %s -> %s", before, after)
+			}
+		})
+	}
+}
+
+func TestAddCountsWhatCartAlreadyHolds(t *testing.T) {
+	h := NewHandler()
+	add(t, h, "c1", "sku-apple", 6)
+	code, body := add(t, h, "c1", "sku-apple", 4)
+	if code != 409 {
+		t.Fatalf("6+4 > stock 9: code %d body %s", code, body)
+	}
+}

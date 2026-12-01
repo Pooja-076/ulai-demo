@@ -287,3 +287,19 @@ func TestEveryResponseWithBodyIsJSON(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckoutRefusesWhenStockWentToAnotherOrder(t *testing.T) {
+	h := NewHandler()
+	add(t, h, "c1", "sku-melon", 3)
+	add(t, h, "c2", "sku-melon", 3)
+	if code, _ := checkout(t, h, "c1"); code != 201 {
+		t.Fatalf("first checkout: %d", code)
+	}
+	code, body := checkout(t, h, "c2")
+	if code != 409 {
+		t.Fatalf("second checkout: %d %s", code, body)
+	}
+	jsonEq(t, body, `{"error": "out_of_stock"}`)
+	_, p, _ := do(t, h, "GET", "/products/sku-melon", "")
+	jsonEq(t, p, `{"sku": "sku-melon", "name": "Melon", "price_cents": 400, "stock": 0}`)
+}

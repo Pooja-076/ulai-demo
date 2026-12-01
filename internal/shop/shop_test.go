@@ -200,3 +200,16 @@ func TestCheckout(t *testing.T) {
 	}
 	jsonEq(t, body, ord1)
 }
+
+func TestCheckoutLowersStockAndEmptiesCart(t *testing.T) {
+	h := NewHandler()
+	add(t, h, "c1", "sku-apple", 2)
+	_, _, _ = do(t, h, "GET", "/products/sku-apple", "")
+	_, body, _ := do(t, h, "GET", "/products/sku-apple", "")
+	jsonEq(t, body, apple) // adding to a cart does not lower stock
+	checkout(t, h, "c1")
+	_, body, _ = do(t, h, "GET", "/products/sku-apple", "")
+	jsonEq(t, body, `{"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 7}`)
+	_, body, _ = do(t, h, "GET", "/carts/c1", "")
+	jsonEq(t, body, `{"cart_id": "c1", "items": [], "total_cents": 0}`)
+}

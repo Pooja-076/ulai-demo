@@ -213,3 +213,52 @@ func TestCheckoutLowersStockAndEmptiesCart(t *testing.T) {
 	_, body, _ = do(t, h, "GET", "/carts/c1", "")
 	jsonEq(t, body, `{"cart_id": "c1", "items": [], "total_cents": 0}`)
 }
+
+func TestViewOrder(t *testing.T) {
+	h := NewHandler()
+	add(t, h, "c1", "sku-apple", 2)
+	checkout(t, h, "c1")
+	code, body, _ := do(t, h, "GET", "/orders/ord-1", "")
+	if code != 200 {
+		t.Fatalf("code %d", code)
+	}
+	jsonEq(t, body, ord1)
+}
+
+func TestUnknownOrderIs404Empty(t *testing.T) {
+	code, body, _ := do(t, NewHandler(), "GET", "/orders/ord-99", "")
+	if code != 404 || body != "" {
+		t.Fatalf("got %d %q", code, body)
+	}
+}
+
+func TestCheckoutEmptyCartRefusedAndNoOrderCreated(t *testing.T) {
+	h := NewHandler()
+	code, body := checkout(t, h, "c9")
+	if code != 409 {
+		t.Fatalf("code %d", code)
+	}
+	jsonEq(t, body, `{"error": "empty_cart"}`)
+	add(t, h, "c1", "sku-apple", 2)
+	code, body = checkout(t, h, "c1")
+	if code != 201 {
+		t.Fatalf("code %d", code)
+	}
+	jsonEq(t, body, ord1)
+}
+
+func TestOrderIdsCountUp(t *testing.T) {
+	h := NewHandler()
+	add(t, h, "c1", "sku-apple", 2)
+	checkout(t, h, "c1")
+	add(t, h, "c2", "sku-melon", 1)
+	code, body := checkout(t, h, "c2")
+	if code != 201 {
+		t.Fatalf("code %d", code)
+	}
+	var o Order
+	json.Unmarshal([]byte(body), &o)
+	if o.OrderID != "ord-2" || o.TotalCents != 400 {
+		t.Fatalf("got %+v", o)
+	}
+}

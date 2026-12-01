@@ -71,6 +71,7 @@ func NewHandler() http.Handler {
 	mux.HandleFunc("GET /products/{sku}", s.getProduct)
 	mux.HandleFunc("POST /carts/{id}/items", s.addItem)
 	mux.HandleFunc("POST /carts/{id}/checkout", s.checkout)
+	mux.HandleFunc("GET /orders/{id}", s.viewOrder)
 	mux.HandleFunc("GET /carts/{id}", s.viewCart)
 	mux.HandleFunc("DELETE /carts/{id}/items/{sku}", s.removeItem)
 	return mux
@@ -195,6 +196,10 @@ func (s *server) checkout(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	id := r.PathValue("id")
+	if len(s.carts[id]) == 0 {
+		writeJSON(w, http.StatusConflict, errBody{"empty_cart"})
+		return
+	}
 	order := Order{
 		OrderID: fmt.Sprintf("ord-%d", len(s.orders)+1),
 		Status:  "confirmed",
@@ -210,4 +215,17 @@ func (s *server) checkout(w http.ResponseWriter, r *http.Request) {
 	s.orders = append(s.orders, order)
 	s.carts[id] = []CartItem{}
 	writeJSON(w, http.StatusCreated, order)
+}
+
+func (s *server) viewOrder(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	id := r.PathValue("id")
+	for _, o := range s.orders {
+		if o.OrderID == id {
+			writeJSON(w, http.StatusOK, o)
+			return
+		}
+	}
+	w.WriteHeader(http.StatusNotFound)
 }

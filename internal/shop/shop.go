@@ -201,10 +201,13 @@ func (s *server) checkout(w http.ResponseWriter, r *http.Request) {
 		Items:   []OrderItem{},
 	}
 	for _, it := range s.carts[id] {
-		line := s.find(it.SKU).PriceCents * it.Quantity
+		p := s.find(it.SKU)
+		p.Stock -= it.Quantity
+		line := p.PriceCents * it.Quantity
 		order.Items = append(order.Items, OrderItem{SKU: it.SKU, Quantity: it.Quantity, LineCents: line})
 		order.TotalCents += line
 	}
 	s.orders = append(s.orders, order)
+	s.carts[id] = []CartItem{}
 	writeJSON(w, http.StatusCreated, order)
 }

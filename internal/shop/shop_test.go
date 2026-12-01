@@ -182,3 +182,21 @@ func TestAddCountsWhatCartAlreadyHolds(t *testing.T) {
 		t.Fatalf("6+4 > stock 9: code %d body %s", code, body)
 	}
 }
+
+const ord1 = `{"order_id": "ord-1", "status": "confirmed", "items": [{"sku": "sku-apple", "quantity": 2, "line_cents": 240}], "total_cents": 240}`
+
+func checkout(t *testing.T, h http.Handler, cart string) (int, string) {
+	t.Helper()
+	code, body, _ := do(t, h, "POST", "/carts/"+cart+"/checkout", "")
+	return code, body
+}
+
+func TestCheckout(t *testing.T) {
+	h := NewHandler()
+	add(t, h, "c1", "sku-apple", 2)
+	code, body := checkout(t, h, "c1")
+	if code != 201 {
+		t.Fatalf("code %d", code)
+	}
+	jsonEq(t, body, ord1)
+}

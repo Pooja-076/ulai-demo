@@ -3,6 +3,7 @@ package shop
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"sync"
 )
@@ -28,6 +29,21 @@ type Cart struct {
 	TotalCents int        `json:"total_cents"`
 }
 
+// OrderItem is one line of an order.
+type OrderItem struct {
+	SKU       string `json:"sku"`
+	Quantity  int    `json:"quantity"`
+	LineCents int    `json:"line_cents"`
+}
+
+// Order is a confirmed order.
+type Order struct {
+	OrderID    string      `json:"order_id"`
+	Status     string      `json:"status"`
+	Items      []OrderItem `json:"items"`
+	TotalCents int         `json:"total_cents"`
+}
+
 type errBody struct {
 	Error string `json:"error"`
 }
@@ -36,6 +52,7 @@ type server struct {
 	mu       sync.Mutex
 	products []*Product
 	carts    map[string][]CartItem
+	orders   []Order
 }
 
 // NewHandler returns the shop's HTTP handler with a fresh initial state.
@@ -53,6 +70,7 @@ func NewHandler() http.Handler {
 	mux.HandleFunc("GET /products", s.listProducts)
 	mux.HandleFunc("GET /products/{sku}", s.getProduct)
 	mux.HandleFunc("POST /carts/{id}/items", s.addItem)
+	mux.HandleFunc("POST /carts/{id}/checkout", s.checkout)
 	mux.HandleFunc("GET /carts/{id}", s.viewCart)
 	mux.HandleFunc("DELETE /carts/{id}/items/{sku}", s.removeItem)
 	return mux
@@ -171,4 +189,22 @@ func (s *server) removeItem(w http.ResponseWriter, r *http.Request) {
 	}
 	s.carts[id] = kept
 	writeJSON(w, http.StatusOK, s.cartView(id))
+}
+
+func (s *server) checkout(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	id := r.PathValue("id")
+	order := Order{
+		OrderID: fmt.Sprintf("ord-%d", len(s.orders)+1),
+		Status:  "confirmed",
+		Items:   []OrderItem{},
+	}
+	for _, it := range s.carts[id] {
+		line := s.find(it.SKU).PriceCents * it.Quantity
+		order.Items = append(order.Items, OrderItem{SKU: it.SKU, Quantity: it.Quantity, LineCents: line})
+		order.TotalCents += line
+	}
+	s.orders = append(s.orders, order)
+	writeJSON(w, http.StatusCreated, order)
 }

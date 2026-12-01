@@ -15,9 +15,23 @@ type Product struct {
 	Stock      int    `json:"stock"`
 }
 
+// CartItem is one line of a cart.
+type CartItem struct {
+	SKU      string `json:"sku"`
+	Quantity int    `json:"quantity"`
+}
+
+// Cart is the JSON view of a cart.
+type Cart struct {
+	CartID     string     `json:"cart_id"`
+	Items      []CartItem `json:"items"`
+	TotalCents int        `json:"total_cents"`
+}
+
 type server struct {
 	mu       sync.Mutex
 	products []*Product
+	carts    map[string][]CartItem
 }
 
 // NewHandler returns the shop's HTTP handler with a fresh initial state.
@@ -28,11 +42,13 @@ func NewHandler() http.Handler {
 			{SKU: "sku-pear", Name: "Pear", PriceCents: 150, Stock: 0},
 			{SKU: "sku-melon", Name: "Melon", PriceCents: 400, Stock: 3},
 		},
+		carts: map[string][]CartItem{},
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.healthz)
 	mux.HandleFunc("GET /products", s.listProducts)
 	mux.HandleFunc("GET /products/{sku}", s.getProduct)
+	mux.HandleFunc("POST /carts/{id}/items", s.addItem)
 	return mux
 }
 
@@ -75,4 +91,27 @@ func (s *server) getProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, p)
+}
+
+// cartView builds the JSON view of a cart. Caller holds s.mu.
+func (s *server) cartView(id string) Cart {
+	items := append([]CartItem{}, s.carts[id]...)
+	total := 0
+	for _, it := range items {
+		total += s.find(it.SKU).PriceCents * it.Quantity
+	}
+	return Cart{CartID: id, Items: items, TotalCents: total}
+}
+
+func (s *server) addItem(w http.ResponseWriter, r *http.Request) {
+	var req CartItem
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	id := r.PathValue("id")
+	s.carts[id] = append(s.carts[id], req)
+	writeJSON(w, http.StatusCreated, s.cartView(id))
 }

@@ -4,10 +4,13 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 
 	"ulai-demo/internal/shop"
 )
 
 func main() {
-	log.Fatal(http.ListenAndServe(":9200", shop.NewHandler()))
+	addr := shop.Addr(os.Getenv("PORT"))
+	log.Printf("shop listening on %s", addr)
+	log.Fatal(http.ListenAndServe(addr, shop.NewHandler()))
 }

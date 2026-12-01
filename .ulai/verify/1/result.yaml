@@ -1,0 +1,1295 @@
+iteration: 1
+specVersion: 54619f1640da80b8
+verdict: green
+productTree: 76c4f03cce4649bbb6ef417e944b264ebe9fcdb4e813f96bb9a795cd242cba5b
+checks:
+    - id: toolchain-lock
+      kind: gate
+      status: pass
+      detail: go 1.26.11 at /nix/store/3842m1xgygzk62y8w1cqjay5v615hldb-go-1.26.11/share/go/bin/go; curl 8.23.0 at /nix/store/w9yianibmaidrxxfbnnagciv2md6nywr-curl-8.23.0-bin/bin/curl
+    - id: A-FR-001
+      kind: assertion
+      specRef: FR-001
+      status: pass
+      want: |
+        Just after the service starts, GET /products answers 200 with body exactly [{"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 9}, {"sku": "sku-pear", "name": "Pear", "price_cents": 150, "stock": 0}, {"sku": "sku-melon", "name": "Melon", "price_cents": 400, "stock": 3}] (apple stock 9, as answer 2 settles).
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-1
+          line: 1
+          kind: external
+          command:
+            - go
+            - build
+            - -o
+            - /tmp/ulai-out/shop
+            - ./cmd/shop
+          exitCode: 0
+        - id: verify-1-1-2
+          line: 2
+          kind: external
+          command:
+            - sh
+            - /tmp/start-service.sh
+          exitCode: 0
+        - id: verify-1-1-3
+          line: 3
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /products
+          exitCode: 0
+      finding: shown
+      claim: Right after a fresh start, GET /products answered 200 with exactly the three products in order, apple stock 9, pear 0, melon 3.
+      confidence: 0.8
+      excerpts:
+        - run: verify-1-1-3
+          stream: stdout
+          text: |
+            GET /products
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 188
+            [{"sku":"sku-apple","name":"Apple","price_cents":120,"stock":9},{"sku":"sku-pear","name":"Pear","price_cents":150,"stock":0},{"sku":"sku-melon","name":"Melon","price_cents":400,"stock":3}]
+    - id: A-FR-002
+      kind: assertion
+      specRef: FR-002
+      status: pass
+      want: |
+        Just after the service starts, GET /products/sku-apple answers 200 with body exactly {"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 9}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-4
+          line: 4
+          kind: external
+          command:
+            - sh
+            - /tmp/start-service.sh
+          exitCode: 0
+        - id: verify-1-1-5
+          line: 5
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /products/sku-apple
+          exitCode: 0
+      finding: shown
+      claim: Right after a fresh start, GET /products/sku-apple answered 200 with exactly {"sku":"sku-apple","name":"Apple","price_cents":120,"stock":9}.
+      confidence: 0.72
+      excerpts:
+        - run: verify-1-1-5
+          stream: stdout
+          text: |
+            GET /products/sku-apple
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 62
+            {"sku":"sku-apple","name":"Apple","price_cents":120,"stock":9}
+    - id: A-FR-003
+      kind: assertion
+      specRef: FR-003
+      status: pass
+      want: |
+        Just after start, POST /carts/c1/items with {"sku": "sku-apple", "quantity": 2} answers 201 with body exactly {"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-11
+          line: 11
+          kind: external
+          command:
+            - sh
+            - /tmp/start-service.sh
+          exitCode: 0
+        - id: verify-1-1-12
+          line: 12
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c1/items
+            - '{"sku": "sku-apple", "quantity": 2}'
+          exitCode: 0
+      finding: shown
+      claim: Right after a fresh start, POST /carts/c1/items apple x2 answered 201 with exactly the c1 cart holding apple x2, total 240.
+      confidence: 0.88
+      excerpts:
+        - run: verify-1-1-12
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 77
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":2}],"total_cents":240}
+    - id: A-FR-004
+      kind: assertion
+      specRef: FR-004
+      status: pass
+      want: |
+        With cart c1 holding sku-apple with quantity 2, POST /carts/c1/items with {"sku": "sku-melon", "quantity": 1} answers 201 with body exactly {"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}, {"sku": "sku-melon", "quantity": 1}], "total_cents": 640}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-14
+          line: 14
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c1/items
+            - '{"sku": "sku-melon", "quantity": 1}'
+          exitCode: 0
+      finding: shown
+      claim: With c1 holding apple x2, adding melon x1 answered 201 with items apple x2 then melon x1 and total 640.
+      confidence: 0.9
+      excerpts:
+        - run: verify-1-1-13
+          stream: stdout
+          text: |
+            GET /carts/c1
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 77
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":2}],"total_cents":240}
+        - run: verify-1-1-14
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 110
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":2},{"sku":"sku-melon","quantity":1}],"total_cents":640}
+    - id: A-FR-005
+      kind: assertion
+      specRef: FR-005
+      status: pass
+      want: |
+        With cart c1 holding sku-apple with quantity 2, POST /carts/c1/items with {"sku": "sku-apple", "quantity": 1} answers 201 with body exactly {"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 3}], "total_cents": 360}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-16
+          line: 16
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c1/items
+            - '{"sku": "sku-apple", "quantity": 1}'
+          exitCode: 0
+      finding: shown
+      claim: With c1 holding apple x2 (after melon was added and removed), adding apple x1 answered 201 with one apple line of quantity 3 and total 360.
+      confidence: 0.88
+      excerpts:
+        - run: verify-1-1-15
+          stream: stdout
+          text: |
+            DELETE /carts/c1/items/sku-melon
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 77
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":2}],"total_cents":240}
+        - run: verify-1-1-16
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 77
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":3}],"total_cents":360}
+    - id: A-FR-006
+      kind: assertion
+      specRef: FR-006
+      status: pass
+      want: |
+        With cart c1 holding sku-apple with quantity 2, GET /carts/c1 answers 200 with body exactly {"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-13
+          line: 13
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /carts/c1
+          exitCode: 0
+      finding: shown
+      claim: With c1 holding apple x2, GET /carts/c1 answered 200 with exactly that cart, total 240.
+      confidence: 0.8
+      excerpts:
+        - run: verify-1-1-13
+          stream: stdout
+          text: |
+            GET /carts/c1
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 77
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":2}],"total_cents":240}
+    - id: A-FR-007
+      kind: assertion
+      specRef: FR-007
+      status: pass
+      want: |
+        With cart c1 holding sku-apple with quantity 2 and sku-melon with quantity 1, DELETE /carts/c1/items/sku-melon answers 200 with body exactly {"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-15
+          line: 15
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - DELETE
+            - /carts/c1/items/sku-melon
+          exitCode: 0
+      finding: shown
+      claim: With c1 holding apple x2 and melon x1, DELETE /carts/c1/items/sku-melon answered 200 with only apple x2 and total 240.
+      confidence: 0.9
+      excerpts:
+        - run: verify-1-1-14
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 110
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":2},{"sku":"sku-melon","quantity":1}],"total_cents":640}
+        - run: verify-1-1-15
+          stream: stdout
+          text: |
+            DELETE /carts/c1/items/sku-melon
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 77
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":2}],"total_cents":240}
+    - id: A-FR-008
+      kind: assertion
+      specRef: FR-008
+      status: pass
+      want: |
+        With cart c1 holding sku-apple with quantity 2 and no order made yet, POST /carts/c1/checkout answers 201 with body exactly {"order_id": "ord-1", "status": "confirmed", "items": [{"sku": "sku-apple", "quantity": 2, "line_cents": 240}], "total_cents": 240}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-29
+          line: 29
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c1/items
+            - '{"sku": "sku-apple", "quantity": 2}'
+          exitCode: 0
+        - id: verify-1-1-30
+          line: 30
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c1/checkout
+          exitCode: 0
+      finding: shown
+      claim: On a fresh start with c1 holding apple x2 and no order made, POST /carts/c1/checkout answered 201 with exactly order ord-1, confirmed, apple x2 line 240, total 240.
+      confidence: 0.82
+      excerpts:
+        - run: verify-1-1-29
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 77
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":2}],"total_cents":240}
+        - run: verify-1-1-30
+          stream: stdout
+          text: |
+            POST /carts/c1/checkout
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 119
+            {"order_id":"ord-1","status":"confirmed","items":[{"sku":"sku-apple","quantity":2,"line_cents":240}],"total_cents":240}
+    - id: A-FR-009
+      kind: assertion
+      specRef: FR-009
+      status: pass
+      want: |
+        After that checkout, GET /products/sku-apple returns body exactly {"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 7} (stock 7 per answer 2), and then GET /carts/c1 returns body exactly {"cart_id": "c1", "items": [], "total_cents": 0}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-31
+          line: 31
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /products/sku-apple
+          exitCode: 0
+        - id: verify-1-1-32
+          line: 32
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /carts/c1
+          exitCode: 0
+      finding: shown
+      claim: After that checkout, apple showed stock 7 and then GET /carts/c1 returned an empty cart with total 0.
+      confidence: 0.8
+      excerpts:
+        - run: verify-1-1-31
+          stream: stdout
+          text: |
+            GET /products/sku-apple
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 62
+            {"sku":"sku-apple","name":"Apple","price_cents":120,"stock":7}
+        - run: verify-1-1-32
+          stream: stdout
+          text: |
+            GET /carts/c1
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 43
+            {"cart_id":"c1","items":[],"total_cents":0}
+    - id: A-FR-010
+      kind: assertion
+      specRef: FR-010
+      status: pass
+      want: |
+        After that checkout, GET /orders/ord-1 answers 200 with body exactly {"order_id": "ord-1", "status": "confirmed", "items": [{"sku": "sku-apple", "quantity": 2, "line_cents": 240}], "total_cents": 240}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-33
+          line: 33
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /orders/ord-1
+          exitCode: 0
+      finding: shown
+      claim: After that checkout, GET /orders/ord-1 answered 200 with exactly the confirmed ord-1 body, total 240.
+      confidence: 0.8
+      excerpts:
+        - run: verify-1-1-33
+          stream: stdout
+          text: |
+            GET /orders/ord-1
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 119
+            {"order_id":"ord-1","status":"confirmed","items":[{"sku":"sku-apple","quantity":2,"line_cents":240}],"total_cents":240}
+    - id: A-FR-011
+      kind: assertion
+      specRef: FR-011
+      status: pass
+      want: |
+        After that checkout, with cart c2 holding sku-melon with quantity 1, POST /carts/c2/checkout answers 201 with a body whose order_id is exactly "ord-2" and whose total_cents is exactly 400.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-34
+          line: 34
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c2/items
+            - '{"sku": "sku-melon", "quantity": 1}'
+          exitCode: 0
+        - id: verify-1-1-35
+          line: 35
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c2/checkout
+          exitCode: 0
+      finding: shown
+      claim: After ord-1, with c2 holding melon x1, POST /carts/c2/checkout answered 201 with order_id "ord-2" and total_cents 400.
+      confidence: 0.88
+      excerpts:
+        - run: verify-1-1-34
+          stream: stdout
+          text: |
+            POST /carts/c2/items
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 77
+            {"cart_id":"c2","items":[{"sku":"sku-melon","quantity":1}],"total_cents":400}
+        - run: verify-1-1-35
+          stream: stdout
+          text: |
+            POST /carts/c2/checkout
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 119
+            {"order_id":"ord-2","status":"confirmed","items":[{"sku":"sku-melon","quantity":1,"line_cents":400}],"total_cents":400}
+    - id: A-FR-012
+      kind: assertion
+      specRef: FR-012
+      status: pass
+      want: |
+        While the service is running, GET /healthz answers 200 with a body of zero bytes.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-8
+          line: 8
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /healthz
+          exitCode: 0
+      finding: shown
+      claim: GET /healthz on the running service answered 200 with a zero-byte body.
+      confidence: 0.8
+      excerpts:
+        - run: verify-1-1-8
+          stream: stdout
+          text: |+
+            GET /healthz
+            HTTP/1.1 200 OK
+            body-bytes: 0
+
+    - id: A-FR-013
+      kind: assertion
+      specRef: FR-013
+      status: pass
+      want: |
+        A cart id never written to behaves as an empty cart; POST /carts/c9/checkout, with c9 never written to, answers 409 with body exactly {"error": "empty_cart"}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-41
+          line: 41
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c9/checkout
+          exitCode: 0
+      finding: shown
+      claim: POST /carts/c9/checkout on never-written cart c9 answered 409 with exactly {"error":"empty_cart"} (both fresh-start and later runs).
+      confidence: 0.88
+      excerpts:
+        - run: verify-1-1-27
+          stream: stdout
+          text: |
+            POST /carts/c9/checkout
+            HTTP/1.1 409 Conflict
+            Content-Type: application/json
+            body-bytes: 22
+            {"error":"empty_cart"}
+        - run: verify-1-1-41
+          stream: stdout
+          text: |
+            POST /carts/c9/checkout
+            HTTP/1.1 409 Conflict
+            Content-Type: application/json
+            body-bytes: 22
+            {"error":"empty_cart"}
+    - id: A-NFR-001
+      kind: assertion
+      specRef: NFR-001
+      status: pass
+      want: |
+        Every response that has a body carries the header Content-Type: application/json, including the response to GET /products and the 409 response to POST /carts/c1/items with {"sku": "sku-pear", "quantity": 1}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-42
+          line: 42
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /products
+          exitCode: 0
+        - id: verify-1-1-43
+          line: 43
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c1/items
+            - '{"sku": "sku-pear", "quantity": 1}'
+          exitCode: 0
+      finding: shown
+      claim: 'GET /products and the 409 to POST /carts/c1/items with sku-pear both carried Content-Type: application/json, as did every other bodied response recorded; bodiless 404/healthz responses have none.'
+      confidence: 0.8
+      excerpts:
+        - run: verify-1-1-42
+          stream: stdout
+          text: |
+            GET /products
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 188
+            [{"sku":"sku-apple","name":"Apple","price_cents":120,"stock":9},{"sku":"sku-pear","name":"Pear","price_cents":150,"stock":0},{"sku":"sku-melon","name":"Melon","price_cents":400,"stock":3}]
+        - run: verify-1-1-43
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 409 Conflict
+            Content-Type: application/json
+            body-bytes: 24
+            {"error":"out_of_stock"}
+        - run: verify-1-1-30
+          stream: stdout
+          text: |
+            POST /carts/c1/checkout
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 119
+            {"order_id":"ord-1","status":"confirmed","items":[{"sku":"sku-apple","quantity":2,"line_cents":240}],"total_cents":240}
+        - run: verify-1-1-23
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 400 Bad Request
+            Content-Type: application/json
+            body-bytes: 28
+            {"error":"invalid_quantity"}
+        - run: verify-1-1-25
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 404 Not Found
+            Content-Type: application/json
+            body-bytes: 23
+            {"error":"unknown_sku"}
+    - id: A-NFR-002
+      kind: assertion
+      specRef: NFR-002
+      status: pass
+      want: |
+        The dependencies of ./cmd/shop include no database driver package, and the service's code holds no outbound network call.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-44
+          line: 44
+          kind: external
+          command:
+            - sh
+            - -c
+            - go list -deps ./cmd/shop | grep -v "^internal/" | tr "\n" " "; echo; echo "--- db driver matches:"; go list -deps ./cmd/shop | grep -iE "sql|driver|postgres|mysql|sqlite|mongo|redis|bolt|badger" || echo none; echo "--- outbound call matches in non-test code:"; grep -rnE "http\.(Get|Post|Head|NewRequest|Client|DefaultClient)|net\.Dial|Dialer" --include=*.go cmd internal | grep -v _test.go || echo none
+          exitCode: 0
+        - id: verify-1-1-45
+          line: 45
+          kind: external
+          command:
+            - sh
+            - -c
+            - echo "non-standard deps:"; go list -deps -f "{{if not .Standard}}{{.ImportPath}}{{end}}" ./cmd/shop; echo "database/sql or driver in deps:"; go list -deps ./cmd/shop | grep -E "^database/|driver" || echo none
+          exitCode: 0
+      finding: shown
+      claim: go list -deps ./cmd/shop shows only standard library plus the module own packages, no database/sql or driver package, and the non-test code has no HTTP client or dial call.
+      confidence: 0.8
+      excerpts:
+        - run: verify-1-1-45
+          stream: stdout
+          text: |
+            non-standard deps:
+            ulai-demo/internal/shop
+            ulai-demo/cmd/shop
+            database/sql or driver in deps:
+            none
+        - run: verify-1-1-44
+          stream: stdout
+          text: "unsafe math/bits runtime errors cmp iter math unicode/utf8 strconv sync/atomic sync unicode reflect slices io path syscall time io/fs os fmt log/internal log bytes strings bufio sort compress/flate encoding/binary hash hash/crc32 compress/gzip container/list context crypto crypto/internal/fips140deps/godebug crypto/internal/fips140 crypto/internal/fips140/alias crypto/internal/fips140deps/byteorder crypto/internal/fips140deps/cpu crypto/internal/impl crypto/internal/fips140/sha256 crypto/internal/constanttime crypto/internal/fips140/subtle crypto/internal/fips140/sha3 crypto/internal/fips140/sha512 crypto/internal/fips140/hmac crypto/internal/fips140/check crypto/internal/fips140/aes crypto/internal/fips140deps/time crypto/internal/entropy/v1.0.0 crypto/internal/sysrand crypto/internal/fips140/drbg crypto/internal/fips140/aes/gcm crypto/fips140 crypto/internal/fips140only crypto/subtle crypto/cipher crypto/internal/boring/sig crypto/internal/boring math/rand/v2 crypto/internal/randutil crypto/internal/rand math/rand math/big crypto/rand crypto/aes crypto/des crypto/internal/fips140/nistec/fiat crypto/internal/fips140/nistec crypto/internal/fips140/ecdh crypto/internal/fips140/edwards25519/field crypto/ecdh crypto/elliptic crypto/internal/boring/bbig crypto/internal/fips140/bigmod crypto/internal/fips140/ecdsa weak crypto/internal/fips140cache crypto/sha3 crypto/internal/fips140hash crypto/sha512 unicode/utf16 encoding/asn1 vendor/golang.org/x/crypto/cryptobyte/asn1 vendor/golang.org/x/crypto/cryptobyte crypto/ecdsa crypto/internal/fips140/edwards25519 crypto/internal/fips140/ed25519 crypto/ed25519 crypto/internal/fips140/hkdf crypto/hkdf crypto/hmac crypto/internal/fips140/mlkem crypto/mlkem crypto/sha256 vendor/golang.org/x/crypto/internal/alias vendor/golang.org/x/crypto/chacha20 vendor/golang.org/x/crypto/internal/poly1305 vendor/golang.org/x/crypto/chacha20poly1305 crypto/hpke crypto/internal/fips140/tls12 crypto/internal/fips140/tls13 crypto/md5 crypto/rc4 crypto/internal/fips140/rsa crypto/rsa crypto/sha1 crypto/tls/internal/fips140tls crypto/dsa encoding/hex crypto/x509/pkix encoding/base64 encoding/pem maps vendor/golang.org/x/net/dns/dnsmessage unique net/netip runtime/cgo net net/url path/filepath crypto/x509 crypto/tls vendor/golang.org/x/text/transform vendor/golang.org/x/text/unicode/bidi vendor/golang.org/x/text/secure/bidirule vendor/golang.org/x/text/unicode/norm vendor/golang.org/x/net/idna net/textproto vendor/golang.org/x/net/http/httpguts vendor/golang.org/x/net/http/httpproxy vendor/golang.org/x/net/http2/hpack mime mime/quotedprintable mime/multipart net/http/httptrace net/http/internal net/http/internal/ascii net/http/internal/httpcommon net/http encoding encoding/json ulai-demo/internal/shop ulai-demo/cmd/shop \n--- db driver matches:\nnone\n--- outbound call matches in non-test code:\nnone\n"
+    - id: A-NFR-003
+      kind: assertion
+      specRef: NFR-003
+      status: pass
+      want: |
+        Started with PORT unset, the service answers GET http://localhost:9200/healthz with 200; started with PORT set to a free port P, it answers GET /healthz on port P with 200.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-46
+          line: 46
+          kind: external
+          command:
+            - sh
+            - /tmp/start-service.sh
+            - default
+          exitCode: 0
+        - id: verify-1-1-47
+          line: 47
+          kind: external
+          command:
+            - curl
+            - -s
+            - -o
+            - /dev/null
+            - -w
+            - GET http://localhost:9200/healthz -> %{http_code}\n
+            - http://localhost:9200/healthz
+          exitCode: 0
+        - id: verify-1-1-48
+          line: 48
+          kind: external
+          command:
+            - sh
+            - /tmp/start-service.sh
+            - "9311"
+          exitCode: 0
+        - id: verify-1-1-49
+          line: 49
+          kind: external
+          command:
+            - curl
+            - -s
+            - -o
+            - /dev/null
+            - -w
+            - GET http://localhost:9311/healthz -> %{http_code}\n
+            - http://localhost:9311/healthz
+          exitCode: 0
+        - id: verify-1-1-50
+          line: 50
+          kind: external
+          command:
+            - sh
+            - -c
+            - curl -s -o /dev/null -w "port 9200 -> %{http_code}\n" http://localhost:9200/healthz; true
+          exitCode: 0
+        - id: verify-1-1-51
+          line: 51
+          kind: external
+          command:
+            - sh
+            - /tmp/start-service.sh
+          exitCode: 0
+        - id: verify-1-1-52
+          line: 52
+          kind: external
+          command:
+            - cat
+            - /tmp/start-service.sh
+            - /tmp/req.sh
+          exitCode: 0
+      finding: shown
+      claim: Started with PORT unset the service answered GET http://localhost:9200/healthz with 200; started with PORT=9311 it answered on 9311 with 200 (and not on 9200).
+      confidence: 0.88
+      excerpts:
+        - run: verify-1-1-52
+          stream: stdout
+          text: |
+            # usage: sh /tmp/start-service.sh [default|<port>]  -- stops recorded pid, then starts fresh
+            pid=$(cat /tmp/service.pid 2>/dev/null)
+            if [ -n "$pid" ] && grep -q . /proc/$pid/cmdline 2>/dev/null; then
+              kill "$pid"
+              for i in $(seq 50); do grep -q . /proc/$pid/cmdline 2>/dev/null || break; sleep 0.2; done
+            fi
+            mode=${1:-env}
+            case "$mode" in
+              env) setsid -f sh -c 'echo $$ > /tmp/service.pid; f=~/.ulai/infrastructure.env; [ -f "$f" ] && . "$f"; exec /tmp/ulai-out/shop' > /tmp/service.log 2>&1 < /dev/null; port=8080 ;;
+              default) setsid -f sh -c 'echo $$ > /tmp/service.pid; unset PORT; exec /tmp/ulai-out/shop' > /tmp/service.log 2>&1 < /dev/null; port=9200 ;;
+              *) P=$mode setsid -f sh -c 'echo $$ > /tmp/service.pid; export PORT=$P; exec /tmp/ulai-out/shop' > /tmp/service.log 2>&1 < /dev/null; port=$mode ;;
+            esac
+            for i in $(seq 50); do curl -s -o /dev/null http://127.0.0.1:$port/healthz && break; sleep 0.2; done
+            sleep 0.2
+            grep -q . /proc/$(cat /tmp/service.pid)/cmdline && echo "started fresh on port $port"
+            # usage: sh /tmp/req.sh METHOD PATH [json-body]  -- prints status, content-type, body bytes, body
+            m=$1; p=$2; b=$3; port=${PORT_OVERRIDE:-8080}
+            if [ -n "$b" ]; then
+              curl -s -D /tmp/h.txt -o /tmp/b.txt -X "$m" -H 'Content-Type: application/json' -d "$b" http://127.0.0.1:$port$p
+            else
+              curl -s -D /tmp/h.txt -o /tmp/b.txt -X "$m" http://127.0.0.1:$port$p
+            fi
+            echo "$m $p"
+            head -1 /tmp/h.txt | tr -d '\r'
+            grep -i '^content-type' /tmp/h.txt | tr -d '\r'
+            echo "body-bytes: $(wc -c < /tmp/b.txt)"
+            cat /tmp/b.txt; echo
+        - run: verify-1-1-46
+          stream: stdout
+          text: |
+            started fresh on port 9200
+        - run: verify-1-1-47
+          stream: stdout
+          text: |
+            GET http://localhost:9200/healthz -> 200
+        - run: verify-1-1-48
+          stream: stdout
+          text: |
+            started fresh on port 9311
+        - run: verify-1-1-49
+          stream: stdout
+          text: |
+            GET http://localhost:9311/healthz -> 200
+        - run: verify-1-1-50
+          stream: stdout
+          text: |
+            port 9200 -> 000
+    - id: A-NFR-004
+      kind: assertion
+      specRef: NFR-004
+      status: pass
+      want: |
+        After a checkout that made ord-1, once the service is restarted GET /products returns exactly the initial catalog body (apple stock 9, pear stock 0, melon stock 3, as in AC-001) and GET /orders/ord-1 answers 404 with an empty body; the start state is created by the service itself, not loaded from a database, file or fixture.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-36
+          line: 36
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /orders/ord-1
+          exitCode: 0
+        - id: verify-1-1-37
+          line: 37
+          kind: external
+          command:
+            - sh
+            - /tmp/start-service.sh
+          exitCode: 0
+        - id: verify-1-1-38
+          line: 38
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /products
+          exitCode: 0
+        - id: verify-1-1-39
+          line: 39
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /orders/ord-1
+          exitCode: 0
+        - id: verify-1-1-40
+          line: 40
+          kind: external
+          command:
+            - sh
+            - -c
+            - 'grep -rnE "os\.(Open|ReadFile)|ioutil|embed|sql\.|Stock: *[0-9]" --include=*.go cmd internal | grep -v _test.go'
+          exitCode: 0
+      finding: shown
+      claim: With ord-1 existing, after a restart GET /products returned the initial catalog (apple 9, pear 0, melon 3) and GET /orders/ord-1 answered 404 with zero bytes; the catalog is a literal in the code, not loaded from file or DB.
+      confidence: 0.8
+      excerpts:
+        - run: verify-1-1-36
+          stream: stdout
+          text: |
+            GET /orders/ord-1
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 119
+            {"order_id":"ord-1","status":"confirmed","items":[{"sku":"sku-apple","quantity":2,"line_cents":240}],"total_cents":240}
+        - run: verify-1-1-37
+          stream: stdout
+          text: |
+            started fresh on port 8080
+        - run: verify-1-1-38
+          stream: stdout
+          text: |
+            GET /products
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 188
+            [{"sku":"sku-apple","name":"Apple","price_cents":120,"stock":9},{"sku":"sku-pear","name":"Pear","price_cents":150,"stock":0},{"sku":"sku-melon","name":"Melon","price_cents":400,"stock":3}]
+        - run: verify-1-1-39
+          stream: stdout
+          text: |+
+            GET /orders/ord-1
+            HTTP/1.1 404 Not Found
+            body-bytes: 0
+
+        - run: verify-1-1-40
+          stream: stdout
+          text: |
+            internal/shop/shop.go:62:			{SKU: "sku-apple", Name: "Apple", PriceCents: 120, Stock: 9},
+            internal/shop/shop.go:63:			{SKU: "sku-pear", Name: "Pear", PriceCents: 150, Stock: 0},
+            internal/shop/shop.go:64:			{SKU: "sku-melon", Name: "Melon", PriceCents: 400, Stock: 3},
+        - run: verify-1-1-45
+          stream: stdout
+          text: |
+            non-standard deps:
+            ulai-demo/internal/shop
+            ulai-demo/cmd/shop
+            database/sql or driver in deps:
+            none
+    - id: A-NFR-005
+      kind: assertion
+      specRef: NFR-005
+      status: pass
+      want: |
+        In every response body, price_cents, line_cents and total_cents are JSON integers (such as 120, 240, 640), never decimals.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      finding: shown
+      claim: All recorded bodies show price_cents, line_cents and total_cents as plain JSON integers (120, 240, 640, 360, 400, 0), never decimals.
+      confidence: 0.68
+      excerpts:
+        - run: verify-1-1-3
+          stream: stdout
+          text: |
+            GET /products
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 188
+            [{"sku":"sku-apple","name":"Apple","price_cents":120,"stock":9},{"sku":"sku-pear","name":"Pear","price_cents":150,"stock":0},{"sku":"sku-melon","name":"Melon","price_cents":400,"stock":3}]
+        - run: verify-1-1-14
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 110
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":2},{"sku":"sku-melon","quantity":1}],"total_cents":640}
+        - run: verify-1-1-16
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 77
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":3}],"total_cents":360}
+        - run: verify-1-1-30
+          stream: stdout
+          text: |
+            POST /carts/c1/checkout
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 119
+            {"order_id":"ord-1","status":"confirmed","items":[{"sku":"sku-apple","quantity":2,"line_cents":240}],"total_cents":240}
+        - run: verify-1-1-32
+          stream: stdout
+          text: |
+            GET /carts/c1
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 43
+            {"cart_id":"c1","items":[],"total_cents":0}
+        - run: verify-1-1-35
+          stream: stdout
+          text: |
+            POST /carts/c2/checkout
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 119
+            {"order_id":"ord-2","status":"confirmed","items":[{"sku":"sku-melon","quantity":1,"line_cents":400}],"total_cents":400}
+    - id: A-EC-001
+      kind: assertion
+      specRef: EC-001
+      status: pass
+      want: |
+        GET /products/sku-nothing answers 404 with a body of zero bytes.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-9
+          line: 9
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /products/sku-nothing
+          exitCode: 0
+      finding: shown
+      claim: GET /products/sku-nothing answered 404 with a zero-byte body.
+      confidence: 0.9
+      excerpts:
+        - run: verify-1-1-9
+          stream: stdout
+          text: |+
+            GET /products/sku-nothing
+            HTTP/1.1 404 Not Found
+            body-bytes: 0
+
+    - id: A-EC-002
+      kind: assertion
+      specRef: EC-002
+      status: pass
+      want: |
+        POST /carts/c1/items with {"sku": "sku-pear", "quantity": 1} answers 409 with body exactly {"error": "out_of_stock"}, and GET /carts/c1 afterwards returns the same body it returned before.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-17
+          line: 17
+          kind: external
+          command:
+            - sh
+            - /tmp/start-service.sh
+          exitCode: 0
+        - id: verify-1-1-18
+          line: 18
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c1/items
+            - '{"sku": "sku-apple", "quantity": 2}'
+          exitCode: 0
+        - id: verify-1-1-19
+          line: 19
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /carts/c1
+          exitCode: 0
+        - id: verify-1-1-20
+          line: 20
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c1/items
+            - '{"sku": "sku-pear", "quantity": 1}'
+          exitCode: 0
+        - id: verify-1-1-21
+          line: 21
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /carts/c1
+          exitCode: 0
+      finding: shown
+      claim: With c1 holding apple x2, adding pear x1 answered 409 {"error":"out_of_stock"} and GET /carts/c1 before and after returned the identical body.
+      confidence: 0.88
+      excerpts:
+        - run: verify-1-1-19
+          stream: stdout
+          text: |
+            GET /carts/c1
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 77
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":2}],"total_cents":240}
+        - run: verify-1-1-20
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 409 Conflict
+            Content-Type: application/json
+            body-bytes: 24
+            {"error":"out_of_stock"}
+        - run: verify-1-1-21
+          stream: stdout
+          text: |
+            GET /carts/c1
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 77
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":2}],"total_cents":240}
+    - id: A-EC-003
+      kind: assertion
+      specRef: EC-003
+      status: pass
+      want: |
+        POST /carts/c1/items with {"sku": "sku-apple", "quantity": 11} answers 409 with body exactly {"error": "out_of_stock"}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-22
+          line: 22
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c1/items
+            - '{"sku": "sku-apple", "quantity": 11}'
+          exitCode: 0
+      finding: shown
+      claim: POST /carts/c1/items apple x11 answered 409 with exactly {"error":"out_of_stock"}.
+      confidence: 0.85
+      excerpts:
+        - run: verify-1-1-22
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 409 Conflict
+            Content-Type: application/json
+            body-bytes: 24
+            {"error":"out_of_stock"}
+    - id: A-EC-004
+      kind: assertion
+      specRef: EC-004
+      status: pass
+      want: |
+        POST /carts/c1/items with {"sku": "sku-apple", "quantity": 0}, and likewise with quantity -1, answers 400 with body exactly {"error": "invalid_quantity"}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-23
+          line: 23
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c1/items
+            - '{"sku": "sku-apple", "quantity": 0}'
+          exitCode: 0
+        - id: verify-1-1-24
+          line: 24
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c1/items
+            - '{"sku": "sku-apple", "quantity": -1}'
+          exitCode: 0
+      finding: shown
+      claim: POST /carts/c1/items with apple quantity 0 and with quantity -1 each answered 400 with exactly {"error":"invalid_quantity"}.
+      confidence: 0.88
+      excerpts:
+        - run: verify-1-1-23
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 400 Bad Request
+            Content-Type: application/json
+            body-bytes: 28
+            {"error":"invalid_quantity"}
+        - run: verify-1-1-24
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 400 Bad Request
+            Content-Type: application/json
+            body-bytes: 28
+            {"error":"invalid_quantity"}
+    - id: A-EC-005
+      kind: assertion
+      specRef: EC-005
+      status: pass
+      want: |
+        POST /carts/c1/items with {"sku": "sku-nothing", "quantity": 1} answers 404 with body exactly {"error": "unknown_sku"}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-25
+          line: 25
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c1/items
+            - '{"sku": "sku-nothing", "quantity": 1}'
+          exitCode: 0
+      finding: shown
+      claim: POST /carts/c1/items with sku-nothing answered 404 with exactly {"error":"unknown_sku"}.
+      confidence: 0.9
+      excerpts:
+        - run: verify-1-1-25
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 404 Not Found
+            Content-Type: application/json
+            body-bytes: 23
+            {"error":"unknown_sku"}
+    - id: A-EC-006
+      kind: assertion
+      specRef: EC-006
+      status: pass
+      want: |
+        POST /carts/c9/checkout, with c9 never written to, answers 409 with body exactly {"error": "empty_cart"} and creates no order; a following checkout of a filled cart still gets order_id "ord-1".
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-26
+          line: 26
+          kind: external
+          command:
+            - sh
+            - /tmp/start-service.sh
+          exitCode: 0
+        - id: verify-1-1-27
+          line: 27
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - POST
+            - /carts/c9/checkout
+          exitCode: 0
+        - id: verify-1-1-28
+          line: 28
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /orders/ord-1
+          exitCode: 0
+      finding: shown
+      claim: On a fresh start, checkout of never-written c9 answered 409 {"error":"empty_cart"}, ord-1 then did not exist (404), and the next checkout of filled c1 got order_id ord-1.
+      confidence: 0.88
+      excerpts:
+        - run: verify-1-1-26
+          stream: stdout
+          text: |
+            started fresh on port 8080
+        - run: verify-1-1-27
+          stream: stdout
+          text: |
+            POST /carts/c9/checkout
+            HTTP/1.1 409 Conflict
+            Content-Type: application/json
+            body-bytes: 22
+            {"error":"empty_cart"}
+        - run: verify-1-1-28
+          stream: stdout
+          text: |+
+            GET /orders/ord-1
+            HTTP/1.1 404 Not Found
+            body-bytes: 0
+
+        - run: verify-1-1-29
+          stream: stdout
+          text: |
+            POST /carts/c1/items
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 77
+            {"cart_id":"c1","items":[{"sku":"sku-apple","quantity":2}],"total_cents":240}
+        - run: verify-1-1-30
+          stream: stdout
+          text: |
+            POST /carts/c1/checkout
+            HTTP/1.1 201 Created
+            Content-Type: application/json
+            body-bytes: 119
+            {"order_id":"ord-1","status":"confirmed","items":[{"sku":"sku-apple","quantity":2,"line_cents":240}],"total_cents":240}
+    - id: A-EC-007
+      kind: assertion
+      specRef: EC-007
+      status: pass
+      want: |
+        GET /orders/ord-99 answers 404 with a body of zero bytes.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-10
+          line: 10
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /orders/ord-99
+          exitCode: 0
+      finding: shown
+      claim: GET /orders/ord-99 answered 404 with a zero-byte body.
+      confidence: 0.85
+      excerpts:
+        - run: verify-1-1-10
+          stream: stdout
+          text: |+
+            GET /orders/ord-99
+            HTTP/1.1 404 Not Found
+            body-bytes: 0
+
+    - id: A-EC-008
+      kind: assertion
+      specRef: EC-008
+      status: pass
+      want: |
+        Just after the service starts, GET /products/sku-apple answers 200 with body exactly {"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 9}.
+      detail: 'jev: the excerpts show the product doing what the criterion says, and no run in the summary contradicts it'
+      evidence: .ulai/verify/1/evidence.jsonl
+      runs:
+        - id: verify-1-1-6
+          line: 6
+          kind: external
+          command:
+            - sh
+            - /tmp/start-service.sh
+          exitCode: 0
+        - id: verify-1-1-7
+          line: 7
+          kind: external
+          command:
+            - sh
+            - /tmp/req.sh
+            - GET
+            - /products/sku-apple
+          exitCode: 0
+      finding: shown
+      claim: Right after a fresh start, GET /products/sku-apple answered 200 with exactly the apple product at stock 9.
+      confidence: 0.8
+      excerpts:
+        - run: verify-1-1-7
+          stream: stdout
+          text: |
+            GET /products/sku-apple
+            HTTP/1.1 200 OK
+            Content-Type: application/json
+            body-bytes: 62
+            {"sku":"sku-apple","name":"Apple","price_cents":120,"stock":9}
+closed:
+    - ulai-2dde4d8d-mol.1.21
+    - ulai-2dde4d8d-mol.1.19
+    - ulai-2dde4d8d-mol.1.20
+    - ulai-2dde4d8d-mol.1.18
+    - ulai-2dde4d8d-mol.1.15
+    - ulai-2dde4d8d-mol.1.16
+    - ulai-2dde4d8d-mol.1.17
+    - ulai-2dde4d8d-mol.1.14
+    - ulai-2dde4d8d-mol.1.12
+    - ulai-2dde4d8d-mol.1.13
+    - ulai-2dde4d8d-mol.1.11
+    - ulai-2dde4d8d-mol.1.10
+    - ulai-2dde4d8d-mol.1.8
+    - ulai-2dde4d8d-mol.1.9
+    - ulai-2dde4d8d-mol.1.7
+    - ulai-2dde4d8d-mol.1.4
+    - ulai-2dde4d8d-mol.1.5
+    - ulai-2dde4d8d-mol.1.6
+    - ulai-2dde4d8d-mol.1.2
+    - ulai-2dde4d8d-mol.1.3
+    - ulai-2dde4d8d-mol.1.1
+    - ulai-2dde4d8d-mol.1

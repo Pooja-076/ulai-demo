@@ -113,3 +113,32 @@ func TestSameSkuAddsUp(t *testing.T) {
 	}
 	jsonEq(t, body, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 3}], "total_cents": 360}`)
 }
+
+func TestViewCart(t *testing.T) {
+	h := NewHandler()
+	add(t, h, "c1", "sku-apple", 2)
+	code, body, _ := do(t, h, "GET", "/carts/c1", "")
+	if code != 200 {
+		t.Fatalf("code %d", code)
+	}
+	jsonEq(t, body, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}`)
+}
+
+func TestViewNeverWrittenCartIsEmpty(t *testing.T) {
+	code, body, _ := do(t, NewHandler(), "GET", "/carts/c9", "")
+	if code != 200 {
+		t.Fatalf("code %d", code)
+	}
+	jsonEq(t, body, `{"cart_id": "c9", "items": [], "total_cents": 0}`)
+}
+
+func TestRemoveFromCart(t *testing.T) {
+	h := NewHandler()
+	add(t, h, "c1", "sku-apple", 2)
+	add(t, h, "c1", "sku-melon", 1)
+	code, body, _ := do(t, h, "DELETE", "/carts/c1/items/sku-melon", "")
+	if code != 200 {
+		t.Fatalf("code %d", code)
+	}
+	jsonEq(t, body, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}`)
+}

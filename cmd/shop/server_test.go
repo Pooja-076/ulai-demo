@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -60,4 +61,77 @@ func TestUnknownProduct(t *testing.T) {
 	if rec.Code != 404 || rec.Body.Len() != 0 {
 		t.Fatalf("code %d body %q", rec.Code, rec.Body.String())
 	}
+}
+
+func add(h http.Handler, cart, sku string, qty int) *httptest.ResponseRecorder {
+	return do(h, "POST", "/carts/"+cart+"/items", fmt.Sprintf(`{"sku": %q, "quantity": %d}`, sku, qty))
+}
+
+func expect(t *testing.T, rec *httptest.ResponseRecorder, code int, body string) {
+	t.Helper()
+	if rec.Code != code {
+		t.Fatalf("code %d want %d (body %s)", rec.Code, code, rec.Body.String())
+	}
+	jsonEq(t, rec.Body.String(), body)
+}
+
+func TestAddToCart(t *testing.T) {
+	h := newServer()
+	expect(t, add(h, "c1", "sku-apple", 2), 201, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}`)
+}
+
+func TestCartKeepsInsertionOrder(t *testing.T) {
+	h := newServer()
+	add(h, "c1", "sku-apple", 2)
+	expect(t, add(h, "c1", "sku-melon", 1), 201, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}, {"sku": "sku-melon", "quantity": 1}], "total_cents": 640}`)
+}
+
+func TestSameSkuAddsUp(t *testing.T) {
+	h := newServer()
+	add(h, "c1", "sku-apple", 2)
+	add(h, "c1", "sku-melon", 1)
+	expect(t, add(h, "c1", "sku-apple", 1), 201, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 3}, {"sku": "sku-melon", "quantity": 1}], "total_cents": 760}`)
+}
+
+func TestViewCart(t *testing.T) {
+	h := newServer()
+	add(h, "c1", "sku-apple", 2)
+	expect(t, do(h, "GET", "/carts/c1", ""), 200, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}`)
+}
+
+func TestNeverWrittenCartIsEmpty(t *testing.T) {
+	expect(t, do(newServer(), "GET", "/carts/c9", ""), 200, `{"cart_id": "c9", "items": [], "total_cents": 0}`)
+}
+
+func TestRemoveFromCart(t *testing.T) {
+	h := newServer()
+	add(h, "c1", "sku-apple", 2)
+	add(h, "c1", "sku-melon", 1)
+	expect(t, do(h, "DELETE", "/carts/c1/items/sku-melon", ""), 200, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}`)
+	expect(t, do(h, "GET", "/carts/c1", ""), 200, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}`)
+}
+
+func TestAddOutOfStock(t *testing.T) {
+	h := newServer()
+	add(h, "c1", "sku-apple", 2)
+	expect(t, add(h, "c1", "sku-pear", 1), 409, `{"error": "out_of_stock"}`)
+	expect(t, do(h, "GET", "/carts/c1", ""), 200, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}`)
+}
+
+func TestAddMoreThanStock(t *testing.T) {
+	h := newServer()
+	expect(t, add(h, "c1", "sku-apple", 11), 409, `{"error": "out_of_stock"}`)
+	add(h, "c1", "sku-apple", 6)
+	expect(t, add(h, "c1", "sku-apple", 5), 409, `{"error": "out_of_stock"}`)
+	expect(t, add(h, "c1", "sku-apple", 4), 201, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 10}], "total_cents": 1200}`)
+}
+
+func TestInvalidQuantity(t *testing.T) {
+	h := newServer()
+	expect(t, add(h, "c1", "sku-apple", 0), 400, `{"error": "invalid_quantity"}`)
+	expect(t, add(h, "c1", "sku-apple", -1), 400, `{"error": "invalid_quantity"}`)
+}
+
+func TestUnknownSkuInCart(t *testing.T) {
+	expect(t, add(newServer(), "c1", "sku-nothing", 1), 404, `{"error": "unknown_sku"}`)
 }

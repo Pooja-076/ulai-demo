@@ -2,12 +2,80 @@
 package main
 
 import (
+	"encoding/json"
 	"log"
 	"net/http"
+	"sync"
 )
 
+type product struct {
+	SKU        string `json:"sku"`
+	Name       string `json:"name"`
+	PriceCents int    `json:"price_cents"`
+	Stock      int    `json:"stock"`
+}
+
+type shop struct {
+	mu       sync.Mutex
+	products []*product
+}
+
+func newShop() *shop {
+	return &shop{products: []*product{
+		{SKU: "sku-apple", Name: "Apple", PriceCents: 120, Stock: 10},
+		{SKU: "sku-pear", Name: "Pear", PriceCents: 150, Stock: 0},
+		{SKU: "sku-melon", Name: "Melon", PriceCents: 400, Stock: 3},
+	}}
+}
+
+func (s *shop) product(sku string) *product {
+	for _, p := range s.products {
+		if p.SKU == sku {
+			return p
+		}
+	}
+	return nil
+}
+
+func writeJSON(w http.ResponseWriter, code int, v any) {
+	b, err := json.Marshal(v)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	w.Write(b)
+}
+
+func empty(w http.ResponseWriter, code int) {
+	w.WriteHeader(code)
+}
+
+func (s *shop) listProducts(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	writeJSON(w, 200, s.products)
+}
+
+func (s *shop) getProduct(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p := s.product(r.PathValue("sku"))
+	if p == nil {
+		empty(w, 404)
+		return
+	}
+	writeJSON(w, 200, p)
+}
+
 func newServer() http.Handler {
-	return http.NewServeMux()
+	s := newShop()
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { empty(w, 404) })
+	mux.HandleFunc("GET /products", s.listProducts)
+	mux.HandleFunc("GET /products/{sku}", s.getProduct)
+	return mux
 }
 
 func main() {

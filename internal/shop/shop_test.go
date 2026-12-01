@@ -2,6 +2,7 @@ package shop
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -76,4 +77,19 @@ func TestHealthz(t *testing.T) {
 	if code != 200 || body != "" {
 		t.Fatalf("got %d %q", code, body)
 	}
+}
+
+func add(t *testing.T, h http.Handler, cart, sku string, qty int) (int, string) {
+	t.Helper()
+	code, body, _ := do(t, h, "POST", "/carts/"+cart+"/items", fmt.Sprintf(`{"sku": %q, "quantity": %d}`, sku, qty))
+	return code, body
+}
+
+func TestAddToCart(t *testing.T) {
+	h := NewHandler()
+	code, body := add(t, h, "c1", "sku-apple", 2)
+	if code != 201 {
+		t.Fatalf("code %d", code)
+	}
+	jsonEq(t, body, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}`)
 }

@@ -205,6 +205,12 @@ func (s *server) checkout(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusConflict, errBody{"empty_cart"})
 		return
 	}
+	for _, it := range s.carts[id] {
+		if it.Quantity > s.find(it.SKU).Stock {
+			writeJSON(w, http.StatusConflict, errBody{"out_of_stock"})
+			return
+		}
+	}
 	order := Order{
 		OrderID: fmt.Sprintf("ord-%d", len(s.orders)+1),
 		Status:  "confirmed",

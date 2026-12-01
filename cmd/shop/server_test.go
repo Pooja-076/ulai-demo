@@ -135,3 +135,57 @@ func TestInvalidQuantity(t *testing.T) {
 func TestUnknownSkuInCart(t *testing.T) {
 	expect(t, add(newServer(), "c1", "sku-nothing", 1), 404, `{"error": "unknown_sku"}`)
 }
+
+const ord1 = `{"order_id": "ord-1", "status": "confirmed", "items": [{"sku": "sku-apple", "quantity": 2, "line_cents": 240}], "total_cents": 240}`
+
+func checkout(h http.Handler, cart string) *httptest.ResponseRecorder {
+	return do(h, "POST", "/carts/"+cart+"/checkout", "")
+}
+
+func TestCheckout(t *testing.T) {
+	h := newServer()
+	add(h, "c1", "sku-apple", 2)
+	expect(t, checkout(h, "c1"), 201, ord1)
+}
+
+func TestCheckoutLowersStockAndEmptiesCart(t *testing.T) {
+	h := newServer()
+	add(h, "c1", "sku-apple", 2)
+	checkout(h, "c1")
+	expect(t, do(h, "GET", "/products/sku-apple", ""), 200, `{"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 8}`)
+	expect(t, do(h, "GET", "/carts/c1", ""), 200, `{"cart_id": "c1", "items": [], "total_cents": 0}`)
+}
+
+func TestViewOrder(t *testing.T) {
+	h := newServer()
+	add(h, "c1", "sku-apple", 2)
+	checkout(h, "c1")
+	expect(t, do(h, "GET", "/orders/ord-1", ""), 200, ord1)
+}
+
+func TestOrderIDsCountUp(t *testing.T) {
+	h := newServer()
+	add(h, "c1", "sku-apple", 2)
+	checkout(h, "c1")
+	add(h, "c2", "sku-melon", 1)
+	rec := checkout(h, "c2")
+	expect(t, rec, 201, `{"order_id": "ord-2", "status": "confirmed", "items": [{"sku": "sku-melon", "quantity": 1, "line_cents": 400}], "total_cents": 400}`)
+}
+
+func TestCheckoutEmptyCart(t *testing.T) {
+	h := newServer()
+	expect(t, checkout(h, "c9"), 409, `{"error": "empty_cart"}`)
+	if rec := do(h, "GET", "/orders/ord-1", ""); rec.Code != 404 || rec.Body.Len() != 0 {
+		t.Fatalf("order created: %d %q", rec.Code, rec.Body.String())
+	}
+	// a rejected checkout must not consume an order id
+	add(h, "c1", "sku-apple", 2)
+	expect(t, checkout(h, "c1"), 201, ord1)
+}
+
+func TestUnknownOrder(t *testing.T) {
+	rec := do(newServer(), "GET", "/orders/ord-99", "")
+	if rec.Code != 404 || rec.Body.Len() != 0 {
+		t.Fatalf("code %d body %q", rec.Code, rec.Body.String())
+	}
+}

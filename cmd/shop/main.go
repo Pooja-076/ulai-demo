@@ -19,10 +19,12 @@ type shop struct {
 	mu       sync.Mutex
 	products []*product
 	carts    map[string]*cart
+	orders   map[string]*order
+	nextOrd  int
 }
 
 func newShop() *shop {
-	return &shop{carts: map[string]*cart{}, products: []*product{
+	return &shop{carts: map[string]*cart{}, orders: map[string]*order{}, nextOrd: 1, products: []*product{
 		{SKU: "sku-apple", Name: "Apple", PriceCents: 120, Stock: 10},
 		{SKU: "sku-pear", Name: "Pear", PriceCents: 150, Stock: 0},
 		{SKU: "sku-melon", Name: "Melon", PriceCents: 400, Stock: 3},
@@ -79,6 +81,8 @@ func newServer() http.Handler {
 	mux.HandleFunc("POST /carts/{cart_id}/items", s.addItem)
 	mux.HandleFunc("GET /carts/{cart_id}", s.viewCart)
 	mux.HandleFunc("DELETE /carts/{cart_id}/items/{sku}", s.removeItem)
+	mux.HandleFunc("POST /carts/{cart_id}/checkout", s.checkout)
+	mux.HandleFunc("GET /orders/{order_id}", s.getOrder)
 	return mux
 }
 

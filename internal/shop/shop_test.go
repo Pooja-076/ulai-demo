@@ -93,3 +93,23 @@ func TestAddToCart(t *testing.T) {
 	}
 	jsonEq(t, body, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}], "total_cents": 240}`)
 }
+
+func TestCartKeepsInsertionOrder(t *testing.T) {
+	h := NewHandler()
+	add(t, h, "c1", "sku-apple", 2)
+	code, body := add(t, h, "c1", "sku-melon", 1)
+	if code != 201 {
+		t.Fatalf("code %d", code)
+	}
+	jsonEq(t, body, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 2}, {"sku": "sku-melon", "quantity": 1}], "total_cents": 640}`)
+}
+
+func TestSameSkuAddsUp(t *testing.T) {
+	h := NewHandler()
+	add(t, h, "c1", "sku-apple", 2)
+	code, body := add(t, h, "c1", "sku-apple", 1)
+	if code != 201 {
+		t.Fatalf("code %d", code)
+	}
+	jsonEq(t, body, `{"cart_id": "c1", "items": [{"sku": "sku-apple", "quantity": 3}], "total_cents": 360}`)
+}

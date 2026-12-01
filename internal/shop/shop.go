@@ -112,6 +112,18 @@ func (s *server) addItem(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	id := r.PathValue("id")
-	s.carts[id] = append(s.carts[id], req)
+	items := s.carts[id]
+	merged := false
+	for i := range items {
+		if items[i].SKU == req.SKU {
+			items[i].Quantity += req.Quantity
+			merged = true
+			break
+		}
+	}
+	if !merged {
+		items = append(items, req)
+	}
+	s.carts[id] = items
 	writeJSON(w, http.StatusCreated, s.cartView(id))
 }

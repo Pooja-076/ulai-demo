@@ -1,0 +1,14 @@
+toolchain:
+  - {id: go, reason: "Language: Go (the spec names it)"}
+infrastructure: []
+tools:
+  - {id: curl, reason: the shop is an HTTP service reached on $PORT}
+standIns: []
+contract:
+  build: [go, build, -o, "{{out}}/shop", ./cmd/shop]
+  test: [go, test, ./...]
+  start: ["{{out}}/shop"]
+  port: PORT
+interface:
+  kind: http
+  reach: HTTP on $PORT (default 9200), JSON bodies

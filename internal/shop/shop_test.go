@@ -1,9 +1,11 @@
 package shop
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -22,5 +24,56 @@ func TestNewHandlerServesHTTP(t *testing.T) {
 	code, _, _ := do(t, h, "GET", "/no-such-route", "")
 	if code != 404 {
 		t.Fatalf("unknown route: got %d, want 404", code)
+	}
+}
+
+const (
+	apple = `{"sku": "sku-apple", "name": "Apple", "price_cents": 120, "stock": 9}`
+	pear  = `{"sku": "sku-pear", "name": "Pear", "price_cents": 150, "stock": 0}`
+	melon = `{"sku": "sku-melon", "name": "Melon", "price_cents": 400, "stock": 3}`
+)
+
+// jsonEq compares two JSON documents by equality.
+func jsonEq(t *testing.T, got, want string) {
+	t.Helper()
+	var g, w any
+	if err := json.Unmarshal([]byte(got), &g); err != nil {
+		t.Fatalf("got is not JSON: %q: %v", got, err)
+	}
+	if err := json.Unmarshal([]byte(want), &w); err != nil {
+		t.Fatalf("bad want: %v", err)
+	}
+	if !reflect.DeepEqual(g, w) {
+		t.Fatalf("body mismatch\n got: %s\nwant: %s", got, want)
+	}
+}
+
+func TestListProducts(t *testing.T) {
+	code, body, _ := do(t, NewHandler(), "GET", "/products", "")
+	if code != 200 {
+		t.Fatalf("code %d", code)
+	}
+	jsonEq(t, body, "["+apple+","+pear+","+melon+"]")
+}
+
+func TestGetProduct(t *testing.T) {
+	code, body, _ := do(t, NewHandler(), "GET", "/products/sku-apple", "")
+	if code != 200 {
+		t.Fatalf("code %d", code)
+	}
+	jsonEq(t, body, apple)
+}
+
+func TestGetUnknownProductIs404Empty(t *testing.T) {
+	code, body, _ := do(t, NewHandler(), "GET", "/products/sku-nothing", "")
+	if code != 404 || body != "" {
+		t.Fatalf("got %d %q", code, body)
+	}
+}
+
+func TestHealthz(t *testing.T) {
+	code, body, _ := do(t, NewHandler(), "GET", "/healthz", "")
+	if code != 200 || body != "" {
+		t.Fatalf("got %d %q", code, body)
 	}
 }

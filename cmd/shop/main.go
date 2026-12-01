@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
 	"sync"
 )
 
@@ -76,6 +77,7 @@ func newServer() http.Handler {
 	s := newShop()
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { empty(w, 404) })
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { empty(w, 200) })
 	mux.HandleFunc("GET /products", s.listProducts)
 	mux.HandleFunc("GET /products/{sku}", s.getProduct)
 	mux.HandleFunc("POST /carts/{cart_id}/items", s.addItem)
@@ -86,6 +88,15 @@ func newServer() http.Handler {
 	return mux
 }
 
+// listenAddr returns the address to listen on: PORT, default 9200.
+func listenAddr(getenv func(string) string) string {
+	port := getenv("PORT")
+	if port == "" {
+		port = "9200"
+	}
+	return ":" + port
+}
+
 func main() {
-	log.Fatal(http.ListenAndServe(":9200", newServer()))
+	log.Fatal(http.ListenAndServe(listenAddr(os.Getenv), newServer()))
 }
